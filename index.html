@@ -1,12 +1,243 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mario course archive test</title><style>body{font:17px system-ui;background:#fff9e7;color:#242424;max-width:650px;margin:auto;padding:20px}button,input,select{font:inherit;padding:12px;margin:5px 0;border:1px solid #aaa;border-radius:10px}button{background:#ffd34e;cursor:pointer}article{background:white;padding:14px;margin:12px 0;border-radius:12px}small{display:block;color:#666}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>Mario course archive v0.2</h1><p>Experimental range-based reader. No TGRCode. Start with the first archive shard.</p><label>Row offset within first shard <input id="offset" type="number" min="0" max="100000" value="0"></label><br><button id="load">Browse 10 courses</button> <button id="random">Random page</button><pre id="status">Ready. Internet required.</pre><section id="results"></section><script type="module">
-const $=id=>document.getElementById(id), status=$('status');
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mario course archive v0.3</title>
+<style>
+  :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
+  body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
+  h1{margin:0 0 8px}
+  p.top{margin-top:0;color:#444}
+  button,input{font:inherit;padding:12px;border:1px solid #aaa;border-radius:12px}
+  input{width:120px}
+  button{background:var(--accent);cursor:pointer}
+  button[disabled]{opacity:.6;cursor:default}
+  article{background:var(--card);padding:16px;margin:14px 0;border-radius:14px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0 16px}
+  .course-title{font-size:1.25rem;font-weight:700;margin-bottom:8px}
+  .desc{font-size:1rem;margin-bottom:10px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px;font-size:.95rem;margin:10px 0}
+  .meta div{line-height:1.35}
+  .muted{color:var(--muted)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  a.save{display:inline-block;padding:10px 12px;border:1px solid #99b;background:#eef6ff;border-radius:10px;color:#003c8f;text-decoration:none}
+  .status{margin-top:10px;padding:10px 12px;background:#f6f1d8;border:1px solid var(--border);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .status.ok{color:var(--ok);background:#eef9ef;border-color:#b9dfc0}
+  .status.err{color:var(--err);background:#fff1f1;border-color:#ebc2c2}
+  #appStatus{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;background:#f6f1d8;border:1px solid var(--border);border-radius:10px}
+  .small{font-size:.92rem}
+</style>
+<h1>Mario course archive v0.3</h1>
+<p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, shows more metadata, and keeps status near the course being exported.</p>
+<div class="controls">
+  <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
+  <button id="load">Browse 10 courses</button>
+  <button id="random">Random page</button>
+</div>
+<div id="appStatus">Ready. Internet required.</div>
+<section id="results"></section>
+<script type="module">
+const $=id=>document.getElementById(id);
+const appStatus=$('appStatus');
+const results=$('results');
 const url='https://huggingface.co/datasets/TheGreatRambler/mm2_level/resolve/main/data/train-00000-of-00196-7a2d43e1e8287c30.parquet';
+const styleNames=['SMB','SMB3','SMW','NSMBU','3D World'];
+const difficultyNames=['Easy','Normal','Expert','Super Expert'];
+const themeNames=['Ground','Underground','Underwater','Desert','Snow','Sky','Forest','Ghost House','Airship','Castle'];
 let file, reader, compressors, transferred=0;
-async function init(){if(file)return;status.textContent='Loading reader…';reader=await import('https://cdn.jsdelivr.net/npm/hyparquet/+esm');({compressors}=await import('https://cdn.jsdelivr.net/npm/hyparquet-compressors/+esm'));const r=await fetch(url,{headers:{Range:'bytes=0-0'}});if(r.status!==206){await r.body?.cancel();throw Error('Archive did not honor range requests: '+r.status)}const size=Number(r.headers.get('content-range')?.split('/').pop());await r.arrayBuffer();if(!size)throw Error('Browser cannot read archive size (CORS).');file={byteLength:size,slice:async(start,end)=>{end=end??size;if(end-start>32*1024*1024)throw Error('Range exceeds 32 MB safety limit');if(start===end)return new ArrayBuffer(0);const r=await fetch(url,{headers:{Range:`bytes=${start}-${end-1}`}});if(r.status!==206){await r.body?.cancel();throw Error('Range refused: '+r.status)}const b=await r.arrayBuffer();transferred+=b.byteLength;status.textContent=`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred`;if(b.byteLength!==end-start)throw Error('Unexpected range size');return b}}}
+function setAppStatus(msg){appStatus.textContent=msg}
+function fmtDate(sec){if(!Number.isFinite(sec)||sec<=0)return '—'; try{return new Date(sec*1000).toLocaleString()}catch{return String(sec)}}
+function fmtNum(n){return Number.isFinite(Number(n))?Number(n).toLocaleString():String(n)}
+function wrText(frames){const n=Number(frames); if(!Number.isFinite(n)||n<0)return '—'; return `${fmtNum(n)} frames (${(n/60).toFixed(2)} s)`}
+function downloadBlob(blob,name,labelText,parent){const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=name; link.className='save'; link.textContent=labelText; parent.append(link); return link;}
+async function init(){
+  if(file)return;
+  setAppStatus('Loading parquet reader…');
+  reader=await import('https://cdn.jsdelivr.net/npm/hyparquet/+esm');
+  ({compressors}=await import('https://cdn.jsdelivr.net/npm/hyparquet-compressors/+esm'));
+  const r=await fetch(url,{headers:{Range:'bytes=0-0'}});
+  if(r.status!==206){await r.body?.cancel(); throw Error('Archive did not honor range requests: '+r.status)}
+  const size=Number(r.headers.get('content-range')?.split('/').pop());
+  await r.arrayBuffer();
+  if(!size) throw Error('Browser cannot read archive size (CORS).');
+  file={byteLength:size, slice:async(start,end)=>{
+    end=end??size;
+    if(end-start>32*1024*1024) throw Error('Range exceeds 32 MB safety limit');
+    if(start===end) return new ArrayBuffer(0);
+    const r=await fetch(url,{headers:{Range:`bytes=${start}-${end-1}`}});
+    if(r.status!==206){await r.body?.cancel(); throw Error('Range refused: '+r.status)}
+    const b=await r.arrayBuffer();
+    transferred += b.byteLength;
+    setAppStatus(`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred`);
+    if(b.byteLength !== end-start) throw Error('Unexpected range size');
+    return b;
+  }};
+}
 const table='7AB1C9D2 CA750936 3003E59C F261014B 2E25160A ED614811 F1AC6240 D59272CD F38549BF 6CF5B327 DA4DB82A 820C435A C95609BA 19BE08B0 738E2B81 ED3C349A 045275D1 E0A73635 1DEBF4DA 9924B0DE 6A1FC367 71970467 FC55ABEB 368D7489 0CC97D1D 17CC441E 3528D152 D0129B53 E12A69E9 13D1BDB7 32EAA9ED 42F41D1B AEA5F51F 42C5D23C 7CC742ED 723BA5F9 DE5B99E3 2C0055A4 C38807B4 4C099B61 C4E4568E 8C29C901 E13B34AC E7C3F212 B67EF941 08038965 8AFD1E6A 8E5341A3 A4C61107 FBAF1418 9B05EF64 3C91734E 82EC6646 FB19F33E 3BDE6FE2 17A84CCA CCDF0CE9 50E4135C FF2658B2 3780F156 7D8F5D68 517CBED1 1FCDDF0D 77A58C94'.split(' ').map(x=>parseInt(x,16));
 function crc(b){let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0}
-async function pack(raw){if(!(raw instanceof Uint8Array)&&!(raw instanceof ArrayBuffer)&&!Array.isArray(raw))throw Error('Expected binary course data; received '+typeof raw+' (length '+raw?.length+')');let b=new Uint8Array(raw);if(!b.length)throw Error('Archive returned empty binary data');if(b[0]===120||b[0]===31){b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream(b[0]===120?'deflate':'gzip'))).arrayBuffer())}if(b.length===0x5c000&&String.fromCharCode(...b.slice(12,16))==='SCDL'){b=b.slice(16,16+0x5bfc0)}else if(b.length===0x5bfd0)b=b.slice(16);if(b.length!==0x5bfc0)throw Error('Unexpected decompressed length '+b.length);const iv=crypto.getRandomValues(new Uint8Array(16)),seed=crypto.getRandomValues(new Uint8Array(16)),s=Array.from(new Uint32Array(seed.buffer));function rng(){let t=s[0]^(s[0]<<11);t^=t>>>8;t^=s[3]^(s[3]>>>19);s.shift();s.push(t>>>0);return t>>>0}function key(){let a=new Uint8Array(16);for(let i=0;i<16;i+=4){for(let j=3;j>=0;j--){let x=table[rng()>>>26];a[i+j]=(x>>>(8*(rng()>>>30)))&255}}return crypto.subtle.importKey('raw',a,'AES-CBC',false,['encrypt'])}const k=await key(),m=await key();const zero=new Uint8Array(16);const enc=async(k,iv,b)=>new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},k,b));const l=(await enc(m,zero,zero)).slice(0,16),sub=new Uint8Array(16);for(let i=0;i<16;i++)sub[i]=(l[i]<<1)|(i<15?l[i+1]>>>7:0);if(l[0]&128)sub[15]^=135;const msg=b.slice();for(let i=0;i<16;i++)msg[msg.length-16+i]^=sub[i];const mac=(await enc(m,zero,msg)).slice(msg.length-16,msg.length);const ciphertext=(await enc(k,iv,b)).slice(0,b.length);const out=new Uint8Array(0x5c000),v=new DataView(out.buffer);v.setUint32(0,1,true);v.setUint16(4,16,true);v.setUint16(6,1,true);v.setUint32(8,crc(b),true);out.set([83,67,68,76],12);out.set(ciphertext,16);out.set(iv,0x5bfd0);out.set(seed,0x5bfe0);out.set(mac,0x5bff0);return out}
-async function read(start,end,columns){return reader.parquetReadObjects({file,compressors,rowStart:start,rowEnd:end,columns,utf8:!columns.includes('level_data')})}
-async function browse(){try{$('load').disabled=$('random').disabled=true;await init();const n=Number($('offset').value);if(!Number.isInteger(n)||n<0||n>100000)throw Error('Invalid offset');const rows=await read(n,n+10,['name','description','difficulty','gamestyle','likes','clear_rate','data_id']);$('results').replaceChildren();rows.forEach((r,i)=>{const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p'),s=document.createElement('small'),btn=document.createElement('button');h.textContent=r.name;p.textContent=r.description;s.textContent=`ID ${r.data_id} · ${['Easy','Normal','Expert','Super Expert'][r.difficulty]} · ${['SMB','SMB3','SMW','NSMBU','3D World'][r.gamestyle]} · ${r.likes} likes · ${Number(r.clear_rate).toFixed(1)}% clear`;btn.textContent='Export .bcd';btn.onclick=async()=>{try{btn.disabled=true;const [row]=await read(n+i,n+i+1,['level_data']);const raw=row.level_data;const detail=document.createElement('small');detail.textContent=`Archive payload: ${raw?.byteLength??raw?.length??0} bytes (${typeof raw})`;a.append(detail);const out=await pack(raw);const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([out],{type:'application/octet-stream'}));link.download='course_data_000.bcd';link.textContent='Save course_data_000.bcd';a.append(link);status.textContent=`Course prepared: ${out.length} bytes. Tap Save.`}catch(e){status.textContent=String(e);const err=document.createElement('small');err.textContent=String(e);a.append(err)}finally{btn.disabled=false}};a.append(h,p,s,btn);$('results').append(a)});status.textContent=`Loaded ${rows.length} courses; ${(transferred/1048576).toFixed(2)} MB transferred.`}catch(e){status.textContent=String(e)}finally{$('load').disabled=$('random').disabled=false}}
-$('load').onclick=browse;$('random').onclick=()=>{$('offset').value=Math.floor(Math.random()*99990);browse()};
-</script></html>
+async function pack(raw){
+  if(!(raw instanceof Uint8Array)&&!(raw instanceof ArrayBuffer)&&!Array.isArray(raw)) throw Error('Expected binary course data; received '+typeof raw+' (length '+raw?.length+')');
+  let b=new Uint8Array(raw);
+  if(!b.length) throw Error('Archive returned empty binary data');
+  if(b[0]===120||b[0]===31){
+    b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream(b[0]===120?'deflate':'gzip'))).arrayBuffer());
+  }
+  if(b.length===0x5c000&&String.fromCharCode(...b.slice(12,16))==='SCDL') b=b.slice(16,16+0x5bfc0);
+  else if(b.length===0x5bfd0) b=b.slice(16);
+  if(b.length!==0x5bfc0) throw Error('Unexpected decompressed length '+b.length);
+  const iv=crypto.getRandomValues(new Uint8Array(16)), seed=crypto.getRandomValues(new Uint8Array(16)), s=Array.from(new Uint32Array(seed.buffer));
+  function rng(){let t=s[0]^(s[0]<<11); t^=t>>>8; t^=s[3]^(s[3]>>>19); s.shift(); s.push(t>>>0); return t>>>0;}
+  function key(){let a=new Uint8Array(16); for(let i=0;i<16;i+=4){for(let j=3;j>=0;j--){let x=table[rng()>>>26]; a[i+j]=(x>>>(8*(rng()>>>30)))&255;}} return crypto.subtle.importKey('raw',a,'AES-CBC',false,['encrypt']);}
+  const k=await key(), m=await key();
+  const zero=new Uint8Array(16);
+  const enc=async(k,iv,b)=>new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv},k,b));
+  const l=(await enc(m,zero,zero)).slice(0,16), sub=new Uint8Array(16);
+  for(let i=0;i<16;i++) sub[i]=(l[i]<<1)|(i<15?l[i+1]>>>7:0);
+  if(l[0]&128) sub[15]^=135;
+  const msg=b.slice();
+  for(let i=0;i<16;i++) msg[msg.length-16+i]^=sub[i];
+  const mac=(await enc(m,zero,msg)).slice(msg.length-16,msg.length);
+  const ciphertext=(await enc(k,iv,b)).slice(0,b.length);
+  const out=new Uint8Array(0x5c000), v=new DataView(out.buffer);
+  v.setUint32(0,1,true); v.setUint16(4,16,true); v.setUint16(6,1,true); v.setUint32(8,crc(b),true); out.set([83,67,68,76],12);
+  out.set(ciphertext,16); out.set(iv,0x5bfd0); out.set(seed,0x5bfe0); out.set(mac,0x5bff0);
+  return out;
+}
+async function read(start,end,columns){
+  return reader.parquetReadObjects({file, compressors, rowStart:start, rowEnd:end, columns, utf8:!columns.includes('level_data')});
+}
+function makeMeta(row){
+  const m=document.createElement('div'); m.className='meta';
+  const theme = themeNames[row.theme] ?? `Unknown (${row.theme})`;
+  const style = styleNames[row.gamestyle] ?? `Unknown (${row.gamestyle})`;
+  const difficulty = difficultyNames[row.difficulty] ?? `Unknown (${row.difficulty})`;
+  const items=[
+    ['Archive data ID', row.data_id],
+    ['Style', style],
+    ['Theme', `${theme} (${row.theme})`],
+    ['Difficulty', difficulty],
+    ['Tags', `${row.tag1} / ${row.tag2}`],
+    ['Uploaded', fmtDate(Number(row.uploaded))],
+    ['Timer', `${row.timer} sec`],
+    ['Autoscroll', row.autoscroll_speed],
+    ['Likes / boos', `${fmtNum(row.likes)} / ${fmtNum(row.boos)}`],
+    ['Plays / attempts', `${fmtNum(row.plays)} / ${fmtNum(row.attempts)}`],
+    ['Clears / clear rate', `${fmtNum(row.clears)} / ${Number(row.clear_rate).toFixed(1)}%`],
+    ['Comments', fmtNum(row.num_comments)],
+    ['Versus / co-op', `${fmtNum(row.versus_matches)} / ${fmtNum(row.coop_matches)}`],
+    ['Weekly likes / plays', `${fmtNum(row.weekly_likes)} / ${fmtNum(row.weekly_plays)}`],
+    ['World record', wrText(row.world_record)],
+    ['Uploader PID', row.uploader_pid]
+  ];
+  for(const [k,v] of items){ const d=document.createElement('div'); d.innerHTML=`<span class="muted">${k}:</span> ${v}`; m.append(d);} 
+  return m;
+}
+function createMetadataObject(row){
+  return {
+    data_id: row.data_id,
+    name: row.name,
+    description: row.description,
+    uploaded: row.uploaded,
+    uploaded_local: fmtDate(Number(row.uploaded)),
+    gamestyle: row.gamestyle,
+    gamestyle_name: styleNames[row.gamestyle] ?? null,
+    theme: row.theme,
+    theme_name: themeNames[row.theme] ?? null,
+    difficulty: row.difficulty,
+    difficulty_name: difficultyNames[row.difficulty] ?? null,
+    tag1: row.tag1,
+    tag2: row.tag2,
+    timer: row.timer,
+    autoscroll_speed: row.autoscroll_speed,
+    likes: row.likes,
+    boos: row.boos,
+    plays: row.plays,
+    attempts: row.attempts,
+    clears: row.clears,
+    clear_rate: row.clear_rate,
+    world_record_frames: row.world_record,
+    world_record_seconds: Number(row.world_record) >= 0 ? Number(row.world_record)/60 : null,
+    num_comments: row.num_comments,
+    versus_matches: row.versus_matches,
+    coop_matches: row.coop_matches,
+    weekly_likes: row.weekly_likes,
+    weekly_plays: row.weekly_plays,
+    uploader_pid: row.uploader_pid,
+    first_completer_pid: row.first_completer_pid,
+    record_holder_pid: row.record_holder_pid,
+    upload_time: row.upload_time,
+    upload_attempts: row.upload_attempts,
+    clear_condition: row.clear_condition,
+    clear_condition_magnitude: row.clear_condition_magnitude,
+    game_version: row.game_version
+  };
+}
+function renderRows(rows,startIndex){
+  results.replaceChildren();
+  rows.forEach((row,i)=>{
+    const a=document.createElement('article');
+    const title=document.createElement('div'); title.className='course-title'; title.textContent=row.name || '(Untitled)';
+    const desc=document.createElement('div'); desc.className='desc'; desc.textContent=row.description || '—';
+    const meta=makeMeta(row);
+    const actions=document.createElement('div'); actions.className='actions';
+    const exportBtn=document.createElement('button'); exportBtn.textContent='Export .bcd';
+    const metaBtn=document.createElement('button'); metaBtn.textContent='Prepare metadata.json';
+    const status=document.createElement('div'); status.className='status small'; status.textContent='Ready.';
+
+    metaBtn.onclick=()=>{
+      try{
+        const obj=createMetadataObject(row);
+        actions.querySelectorAll('a.meta-save').forEach(x=>x.remove());
+        downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}), `mm2_${row.data_id}_metadata.json`, 'Save metadata.json', actions).classList.add('meta-save');
+        status.className='status ok small';
+        status.textContent='Metadata prepared. Tap Save metadata.json.';
+      }catch(e){
+        status.className='status err small';
+        status.textContent=String(e);
+      }
+    };
+
+    exportBtn.onclick=async()=>{
+      try{
+        exportBtn.disabled=true;
+        status.className='status small';
+        status.textContent='Fetching level_data from archive…';
+        const [detailRow]=await read(startIndex+i,startIndex+i+1,['level_data']);
+        const raw=detailRow.level_data;
+        status.textContent=`Archive payload received: ${raw?.byteLength??raw?.length??0} bytes. Packing .bcd…`;
+        const out=await pack(raw);
+        actions.querySelectorAll('a.bcd-save').forEach(x=>x.remove());
+        downloadBlob(new Blob([out],{type:'application/octet-stream'}), 'course_data_000.bcd', 'Save course_data_000.bcd', actions).classList.add('bcd-save');
+        status.className='status ok small';
+        status.textContent=`Course prepared successfully: ${out.length} bytes. Tap Save course_data_000.bcd.`;
+      }catch(e){
+        status.className='status err small';
+        status.textContent=String(e);
+      }finally{ exportBtn.disabled=false; }
+    };
+
+    actions.append(exportBtn, metaBtn);
+    a.append(title, desc, meta, actions, status);
+    results.append(a);
+  });
+}
+async function browse(){
+  try{
+    $('load').disabled=$('random').disabled=true;
+    await init();
+    const n=Number($('offset').value);
+    if(!Number.isInteger(n)||n<0||n>100000) throw Error('Invalid offset');
+    setAppStatus('Loading course metadata…');
+    const rows=await read(n,n+10,['data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid']);
+    renderRows(rows,n);
+    setAppStatus(`Loaded ${rows.length} courses. Total archive transfer this session: ${(transferred/1048576).toFixed(2)} MB.`);
+  }catch(e){
+    setAppStatus(String(e));
+  }finally{
+    $('load').disabled=$('random').disabled=false;
+  }
+}
+$('load').onclick=browse;
+$('random').onclick=()=>{$('offset').value=Math.floor(Math.random()*99990); browse();};
+</script>
+</html>
