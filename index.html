@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.7</title>
+<title>Mario course archive v0.7.1</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -28,7 +28,7 @@
   .small{font-size:.92rem}
   details{margin:10px 0} summary{cursor:pointer;color:#555;font-size:.95rem} .slotbar{position:sticky;top:0;z-index:2;background:#fff3c3;padding:10px;border-radius:12px;border:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap} .slotbar input[type=number]{width:65px;padding:7px} .slotbar label{font-size:.9rem} .brief{color:#555;font-size:.95rem} .status:empty{display:none}
 </style>
-<h1>Mario course archive v0.7</h1>
+<h1>Mario course archive v0.7.1</h1>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
 <div class="controls">
   <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
@@ -44,7 +44,7 @@
 <label>Sample size<br><select id="sample"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label>
 <button id="discover">Discover courses</button><button id="more" disabled>More results</button></div><small>Random blocks across available shards, not a global ranking. Metadata only; course data is fetched on demand.</small></details>
 <div id="appStatus">Ready. Internet required.</div>
-<div class="slotbar"><label>File slot <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span></div>
+<div class="slotbar"><label>File slot (000–179) <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span><small style="flex-basis:100%;color:#555">180 file numbers; the target slot must already exist in your save.</small></div>
 <section id="results"></section>
 <script type="module">
 const $=id=>document.getElementById(id);
