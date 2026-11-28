@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.9</title>
+<title>Mario course archive v0.9.2</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -34,10 +34,16 @@
 .hero{overflow:hidden;background:#ffd426;border:3px solid #292831;border-radius:14px;box-shadow:0 4px 0 #292831;margin-bottom:16px}.hero-content{display:flex;gap:14px;align-items:center;padding:17px 14px}.brick-strip{height:12px;background:repeating-linear-gradient(90deg,#b94d28 0 27px,#71391f 27px 30px);border-bottom:3px solid #292831}.question-block{flex:none;width:54px;height:54px;display:grid;place-items:center;background:#ffb82e;border:3px solid #292831;box-shadow:inset 3px 3px 0 #fff2a1,inset -3px -3px 0 #bd6a0a,0 3px 0 #292831;font-size:38px;font-weight:1000;color:#292831;border-radius:5px}.eyebrow{font-size:10px;letter-spacing:.09em;font-weight:800}h1{font-size:clamp(22px,5vw,34px);font-weight:950;letter-spacing:-.045em;line-height:1.05;margin:4px 0}.version{font-size:12px;letter-spacing:0;white-space:nowrap}.top{font-size:.9rem}.controls{gap:10px}label{font-size:.85rem;font-weight:750}button,input,select{border:2px solid #292831;border-radius:8px;max-width:100%;color:#24232b;background:#fffdf5;font-size:16px}button{background:#ffd426;font-weight:800;box-shadow:0 3px 0 #292831;touch-action:manipulation}button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #292831}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #146dcc;outline-offset:3px}#discover{background:#e94336;color:white}#more{background:#fffdf5}body>details{background:#fffdf5;border:2px solid #292831;border-radius:12px;padding:12px;box-shadow:0 3px 0 #292831;margin:16px 0}body>details>summary{font-weight:850;color:#292831}#appStatus{font-size:.82rem;background:#e9f5ff;border:1px solid #7498b2;margin:12px 0}.slotbar{background:#ffe36b;border:2px solid #292831;box-shadow:0 3px 0 #292831;top:0;z-index:4;padding:10px}.slotbar small{font-size:.75rem}.resultbar{margin-top:20px;padding:10px 0;border-bottom:3px solid #292831}.resultbar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}.resultbar strong{font-size:1.1rem;letter-spacing:.08em}.resultbar small{flex-basis:100%;color:#555;font-size:.77rem}.resultbar select{padding:7px;font-size:14px}article{position:relative;border:2px solid #292831;border-top:7px solid #e7b310;border-radius:12px;box-shadow:0 3px 0 #292831;padding:14px;margin:15px 0;overflow-wrap:anywhere}.course-title{font-weight:900;letter-spacing:-.02em;line-height:1.25}.brief{font-size:.85rem;font-weight:650}.rec-score{display:inline-block;font-size:.79rem;font-weight:800;color:#5b4100;background:#fff0a6;border:1px solid #c29b23;border-radius:5px;padding:3px 7px;margin-top:8px}.export{background:#289449;color:#fff}.actions a.save{border:2px solid #292831;background:#e2f2ff;font-weight:750}.status{border:1px solid #c5a33a;font-size:.82rem}article details{border-top:1px dashed #c8b98c;padding-top:10px}article summary{font-weight:650;color:#4e4a40}article details button{font-size:.85rem;background:#fffdf5}.meta{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}.muted{color:#555}@media(max-width:420px){.hero-content{padding:12px 10px;gap:10px}.question-block{width:44px;height:44px;font-size:29px}body{padding:10px}.controls{gap:8px}.controls input{width:108px}.controls select{max-width:170px}}
 
 .batchbar{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed #9b801b;padding-top:8px}.batchbar button{padding:7px 10px;font-size:.85rem}#batchPrepare{background:#289449;color:white}#batchStatus{flex-basis:100%;font-size:.8rem;overflow-wrap:anywhere}#batchStatus:empty{display:none}.pick{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:.85rem}.pick input{width:22px;height:22px;accent-color:#289449;margin:0}.pick output{color:#236d32}article.selected{border-top-color:#289449}#batchLinks a{font-size:.85rem;display:inline-block;margin:4px 0}
+
+.task-progress{display:block;width:100%;height:15px;border:2px solid #292831;border-radius:5px;background:#fffdf5;overflow:hidden;appearance:none;-webkit-appearance:none;accent-color:#289449;margin:8px 0 4px}.task-progress[hidden]{display:none}.task-progress::-webkit-progress-bar{background:#fffdf5}.task-progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#289449 0 15px,#39aa59 15px 19px);transition:width .15s}.task-progress::-moz-progress-bar{background:#289449}.task-progress:not([value]){background:repeating-linear-gradient(120deg,#ffd426 0 14px,#ffb82e 14px 28px);background-size:56px 100%;animation:progress-stripe 1s linear infinite}.task-progress:not([value])::-webkit-progress-bar{background:transparent}@keyframes progress-stripe{to{background-position:56px 0}}@media(prefers-reduced-motion:reduce){.task-progress{animation:none!important;transition:none!important}}#batchProgress{flex-basis:100%;margin:0}
+/* Keep the two browsing actions together on narrow portrait screens. */
+.browse-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.browse-controls>label{grid-column:1/-1}
+.browse-controls>button{width:100%;min-width:0;padding:10px 6px;font-size:clamp(12px,3.6vw,16px);min-height:44px;white-space:nowrap}
 </style>
-<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.9</span></h1></div></div></header>
+<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.9.2</span></h1></div></div></header>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
-<div class="controls">
+<div class="controls browse-controls">
   <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
   <button id="load">Browse 10 courses</button>
   <button id="random">Random page</button>
@@ -50,8 +56,8 @@
 <label>Minimum clear %<br><input id="minclear" type="number" min="0" max="100" value="0"></label>
 <label>Sample size<br><select id="sample"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label>
 <button id="discover">Discover courses</button><button id="more" disabled>More results</button></div><small>Random blocks across available shards, not a global ranking. Metadata only; course data is fetched on demand.</small></details>
-<div id="appStatus">Ready. Internet required.</div>
-<div class="slotbar"><label>File slot (000–179) <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span><small style="flex-basis:100%;color:#555">180 file numbers; each target slot must already exist in your save.</small><div class="batchbar"><strong id="batchCount">0 selected</strong><button id="batchPrepare" disabled>Prepare ZIP</button><button id="batchClear" disabled>Clear</button><span id="batchRange" class="small"></span><div id="batchStatus" role="status" aria-live="polite"></div><div id="batchLinks"></div></div></div>
+<div id="appStatus" role="status">Ready. Internet required.</div><progress id="appProgress" class="task-progress" aria-label="Course search progress" hidden></progress>
+<div class="slotbar"><label>File slot (000–179) <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span><small style="flex-basis:100%;color:#555">180 file numbers; each target slot must already exist in your save.</small><div class="batchbar"><strong id="batchCount">0 selected</strong><button id="batchPrepare" disabled>Prepare ZIP</button><button id="batchClear" disabled>Clear</button><span id="batchRange" class="small"></span><div id="batchStatus" role="status" aria-live="polite"></div><progress id="batchProgress" class="task-progress" aria-label="Batch preparation progress" hidden></progress><div id="batchLinks"></div></div></div>
 <div class="resultbar" id="resultbar" hidden><strong>COURSES</strong><label>Order <select id="resultSort"><option value="archive">Archive order</option><option value="recommended">Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label><small>Recommended balances approval, popularity and statistical confidence. Rankings apply to the current sample only.</small></div>
 <section id="results"></section>
 <script type="module">
@@ -71,6 +77,11 @@ function updateSlot(){try{$('slotName').textContent='course_data_'+slotText(slot
 $('slot').oninput=()=>{updateSlot();invalidateBatch();refreshBatch();};updateSlot();
 function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;refreshBatch();}
 function setAppStatus(msg){appStatus.textContent=msg}
+function showProgress(el,value,max=1){el.hidden=false;el.max=max;if(value===null)el.removeAttribute('value');else el.value=value;}
+function hideProgress(el){el.hidden=true;el.removeAttribute('value');}
+const yieldPaint=()=>new Promise(resolve=>setTimeout(resolve,0));
+let discoveryLabel='';
+
 function fmtDate(sec){if(!Number.isFinite(sec)||sec<=0)return '—'; try{return new Date(sec*1000).toLocaleString()}catch{return String(sec)}}
 function fmtNum(n){return Number.isFinite(Number(n))?Number(n).toLocaleString():String(n)}
 function wrText(frames){const n=Number(frames); if(!Number.isFinite(n)||n<0)return '—'; return `${fmtNum(n)} frames (${(n/60).toFixed(2)} s)`}
@@ -97,7 +108,7 @@ async function init(target=url){
       if(r.status!==206){await r.body?.cancel();throw Error('Range refused: '+r.status)}
       const b=await r.arrayBuffer();transferred+=b.byteLength;
       const message=`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred this session`;
-      if(activeStatus)activeStatus.textContent=message;else setAppStatus(message);
+      if(activeStatus)activeStatus.textContent=message;else setAppStatus(discoveryLabel?discoveryLabel+"\n"+message:message);
       if(b.byteLength!==end-start)throw Error('Unexpected range size');
       if(b.byteLength<=8*1024*1024){ranges.set(key,b);rangeBytes+=b.byteLength;while(rangeBytes>48*1024*1024||ranges.size>512){const k=ranges.keys().next().value;rangeBytes-=ranges.get(k).byteLength;ranges.delete(k);}}
       return b;
@@ -210,7 +221,7 @@ function createMetadataObject(row){
 }
 function removeLinks(parent,selector){for(const x of parent.querySelectorAll(selector)){URL.revokeObjectURL(x.href);x.remove();}}
 
-function invalidateBatch(){removeLinks($('batchLinks'),'a.save');$('batchStatus').textContent='';}
+function invalidateBatch(){removeLinks($('batchLinks'),'a.save');$('batchStatus').textContent='';hideProgress($('batchProgress'));}
 function refreshBatch(){
  const count=selected.size;$('batchCount').textContent=count+' selected';let start=null;try{start=slotValue()}catch{}
  const valid=start!==null&&count>0&&start+count<=180;
@@ -221,12 +232,12 @@ function refreshBatch(){
 }
 async function getPacked(row,status){const key=rowKey(row);let out=cached(packed,key);if(!out){const [detail]=await read(row._index,row._index+1,['level_data'],row._url);status.textContent='Packing course…';out=remember(packed,key,await pack(detail.level_data),12);}return out;}
 // Standard ZIP (STORE). Encrypted BCD files do not benefit from compression.
-function makeZip(entries){const parts=[],central=[];let offset=0,centralSize=0;const encoder=new TextEncoder();
- for(const {name,data} of entries){const n=encoder.encode(name),sum=crc(data);const h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,33,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);h.set(n,30);
- const c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(14,33,true);w.setUint32(16,sum,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);parts.push(h,data);central.push(c);offset+=h.length+data.length;centralSize+=c.length;}
+async function makeZip(entries,onProgress){const parts=[],central=[];let offset=0,centralSize=0;const encoder=new TextEncoder();
+ let zipped=0;for(const {name,data} of entries){const n=encoder.encode(name),sum=crc(data);const h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,33,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,n.length,true);h.set(n,30);
+ const c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(14,33,true);w.setUint32(16,sum,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);parts.push(h,data);central.push(c);offset+=h.length+data.length;centralSize+=c.length;zipped++;onProgress?.(zipped,entries.length);if(zipped%4===0)await yieldPaint();}
  const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});}
 $('batchClear').onclick=()=>{selected.clear();invalidateBatch();refreshBatch();};
-$('batchPrepare').onclick=async()=>{if(busy)return;const status=$('batchStatus');try{const start=slotValue(),rows=[...selected.values()];if(!rows.length||start+rows.length>180)throw Error('Selection exceeds remaining slots');invalidateBatch();lock(true);const entries=[];for(let i=0;i<rows.length;i++){const row=rows[i],name='course_data_'+slotText(start+i)+'.bcd';status.textContent=`Preparing ${i+1}/${rows.length}: ${row.name} → ${name}`;const progress={set textContent(msg){status.textContent=`${i+1}/${rows.length} • ${row.name}: ${msg}`;}};activeStatus=progress;entries.push({name,data:await getPacked(row,progress)});}status.textContent='Building ZIP…';const blob=makeZip(entries);const name=`courses_${slotText(start)}-${slotText(start+rows.length-1)}.zip`;downloadBlob(blob,name,'Save '+name,$('batchLinks'));status.textContent=`ZIP ready: ${rows.length} courses, ${(blob.size/1048576).toFixed(1)} MiB. Tap Save ZIP link.`;}catch(e){status.textContent='Batch failed: '+e+' — selection retained; retry.';}finally{activeStatus=null;lock(false);}};
+$('batchPrepare').onclick=async()=>{if(busy)return;const status=$('batchStatus');try{const start=slotValue(),rows=[...selected.values()];if(!rows.length||start+rows.length>180)throw Error('Selection exceeds remaining slots');invalidateBatch();lock(true);const meter=$('batchProgress');showProgress(meter,0,rows.length);const entries=[];for(let i=0;i<rows.length;i++){const row=rows[i],name='course_data_'+slotText(start+i)+'.bcd';status.textContent=`Preparing ${i+1}/${rows.length}: ${row.name} → ${name}`;const progress={set textContent(msg){status.textContent=`${i+1}/${rows.length} • ${row.name}: ${msg}`;}};activeStatus=progress;entries.push({name,data:await getPacked(row,progress)});showProgress(meter,i+1,rows.length);status.textContent=`Prepared ${i+1}/${rows.length} courses`;await yieldPaint();}status.textContent='Building ZIP…';showProgress(meter,0,entries.length);await yieldPaint();const blob=await makeZip(entries,(done,total)=>{showProgress(meter,done,total);status.textContent=`Building ZIP: ${done}/${total} files bundled`;});const name=`courses_${slotText(start)}-${slotText(start+rows.length-1)}.zip`;downloadBlob(blob,name,'Save '+name,$('batchLinks'));status.textContent=`ZIP ready: ${rows.length} courses, ${(blob.size/1048576).toFixed(1)} MiB. Tap Save ZIP link.`;}catch(e){status.textContent='Batch failed: '+e+' — selection retained; retry.';}finally{activeStatus=null;hideProgress($('batchProgress'));lock(false);}};
 
 function renderRows(rows,startIndex){
   removeLinks(results,"a.save");results.replaceChildren();
@@ -241,7 +252,7 @@ function renderRows(rows,startIndex){
     const actions=document.createElement('div'); actions.className='actions';
     const exportBtn=document.createElement('button'); exportBtn.textContent='Prepare .bcd'; exportBtn.className='export';
     const metaBtn=document.createElement('button'); metaBtn.textContent='Prepare metadata.json';
-    const status=document.createElement('div'); status.className='status small'; status.textContent='';
+    const status=document.createElement('div'); status.className='status small'; status.textContent='';const meter=document.createElement('progress');meter.className='task-progress';meter.setAttribute('aria-label','Course preparation progress');meter.hidden=true;
 
     metaBtn.onclick=async()=>{
       try{
@@ -260,7 +271,7 @@ function renderRows(rows,startIndex){
       try{
         if(busy)return;
         const slot=slotValue(), filename='course_data_'+slotText(slot)+'.bcd';
-        lock(true);activeStatus=status;
+        lock(true);activeStatus=status;showProgress(meter,null);
         status.className='status small';
         status.textContent='Fetching level_data from archive…';
         const index=row._index??(startIndex+i);
@@ -277,20 +288,20 @@ function renderRows(rows,startIndex){
       }catch(e){
         status.className='status err small';
         status.textContent=String(e);
-      }finally{ activeStatus=null;lock(false); }
+      }finally{ activeStatus=null;hideProgress(meter);lock(false); }
     };
 
     actions.append(exportBtn);details.append(metaBtn);
     let expanded=false, loading=false;
-    details.addEventListener('toggle',async()=>{if(!details.open||expanded||loading)return;loading=true;details.querySelectorAll('.detail-note').forEach(x=>x.remove());const note=document.createElement('small');note.className='detail-note';note.textContent='Loading details…';details.insertBefore(note,metaBtn);try{const full=await fullRow(row);desc.textContent=full.description||'—';details.insertBefore(makeMeta(full),metaBtn);expanded=true;}catch(e){note.textContent=String(e)+' — close and reopen to retry.';return;}finally{loading=false;if(expanded)note.remove();}});
-    const rec=document.createElement('span');rec.className='rec-score';rec.textContent='★ Recommended score '+recommendation(row).toFixed(1)+'/100';rec.title='Metadata-based estimate, not a gameplay rating';a.append(title, brief, rec, details, actions, status);
+    details.addEventListener('toggle',async()=>{if(!details.open||expanded||loading)return;loading=true;details.querySelectorAll('.detail-note').forEach(x=>x.remove());const note=document.createElement('small');note.className='detail-note';note.textContent='Loading details…';details.insertBefore(note,metaBtn);const detailMeter=document.createElement('progress');detailMeter.className='task-progress';detailMeter.setAttribute('aria-label','Loading metadata');details.insertBefore(detailMeter,metaBtn);showProgress(detailMeter,null);try{const full=await fullRow(row);desc.textContent=full.description||'—';details.insertBefore(makeMeta(full),metaBtn);expanded=true;}catch(e){note.textContent=String(e)+' — close and reopen to retry.';return;}finally{loading=false;detailMeter.remove();if(expanded)note.remove();}});
+    const rec=document.createElement('span');rec.className='rec-score';rec.textContent='★ Recommended score '+recommendation(row).toFixed(1)+'/100';rec.title='Metadata-based estimate, not a gameplay rating';a.append(title, brief, rec, details, actions, status, meter);
     results.append(a);
   });
   refreshBatch();
 }
 async function browse(){
   try{
-    if(busy)return;lock(true);
+    if(busy)return;lock(true);showProgress($('appProgress'),null);
     ranked=[];$('more').disabled=true;
     await init();
     const n=Number($('offset').value);
@@ -302,7 +313,7 @@ async function browse(){
   }catch(e){
     setAppStatus(String(e));
   }finally{
-    lock(false);
+    hideProgress($('appProgress'));lock(false);
   }
 }
 
@@ -345,19 +356,21 @@ function displayRanked(){
  setAppStatus(`Ranked sample: ${ranked.length} matches. Showing ${ranked.length?shown+1:0}–${Math.min(shown+20,ranked.length)}. ${(transferred/1048576).toFixed(2)} MB transferred this session. ${sampleNote}`);
 }
 async function discover(){
- if(busy)return; lock(true); $('more').disabled=true;
+ if(busy)return; lock(true); $('more').disabled=true;showProgress($('appProgress'),null);setAppStatus('Finding archive shards…');
  try{
  const count=Number($('sample').value), sort=$('sort').value, diff=$('difficulty').value, style=$('style').value, minplays=Number($('minplays').value), minclear=Number($('minclear').value);
  let shards; try{shards=await getShards()}catch(e){shards=[url];setAppStatus('Shard listing unavailable; sampling first shard only.');}
  const rows=[], seen=new Set(); let blocks= Math.min(5,Math.max(1,Math.ceil(count/200))), failed=0, used=new Set();
  const jobs=Array.from({length:blocks},()=>shards[Math.floor(Math.random()*shards.length)]);
+ let completed=0;showProgress($('appProgress'),0,blocks);discoveryLabel=`Sampling archive: 0/${blocks} blocks completed`;setAppStatus(discoveryLabel);
  // Keep sampling order deterministic relative to the selected jobs; at most three blocks in flight.
  for(let j=0;j<jobs.length;j+=3){
   const batches=await Promise.allSettled(jobs.slice(j,j+3).map(async target=>{
-   const {metadata:md}=await archive(target);const total=Number(md.num_rows);
+   try{const {metadata:md}=await archive(target);const total=Number(md.num_rows);
    if(!Number.isSafeInteger(total)||total<=0)throw Error('Invalid shard row count');
    const length=Math.min(total,Math.ceil(count/blocks)),start=Math.floor(Math.random()*(total-length+1));
    const batch=await read(start,start+length,briefColumns,target);return {target,start,batch};
+   }finally{completed++;showProgress($('appProgress'),completed,blocks);discoveryLabel=`Sampling archive: ${completed}/${blocks} blocks completed`;setAppStatus(discoveryLabel);}
   }));
   for(const result of batches){if(result.status==='rejected'){failed++;continue;}const {target,start,batch}=result.value;batch.forEach((row,i)=>{if(!seen.has(String(row.data_id))){seen.add(String(row.data_id));rows.push({...row,_index:start+i,_url:target});}});used.add(target);}
  }
@@ -366,7 +379,7 @@ async function discover(){
  currentMode='discover';ranked=orderRows(currentRows,sort);$('resultbar').hidden=false;$('resultSort').value=sort;
  sampleNote=`Sampled ${rows.length} unique courses from ${used.size} shard(s). ${failed?failed+' blocks failed. ':''}${shards.length===1?'First shard only.':''}`;
  shown=0;displayRanked();
- }catch(e){setAppStatus(String(e));}finally{lock(false);}
+ }catch(e){setAppStatus(String(e));}finally{discoveryLabel='';hideProgress($('appProgress'));lock(false);}
 }
 $('discover').onclick=discover;
 $('more').onclick=()=>{if(!busy&&shown+20<ranked.length){shown+=20;displayRanked();}};
