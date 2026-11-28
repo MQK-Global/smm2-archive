@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.6</title>
+<title>Mario course archive v0.7</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -28,7 +28,7 @@
   .small{font-size:.92rem}
   details{margin:10px 0} summary{cursor:pointer;color:#555;font-size:.95rem} .slotbar{position:sticky;top:0;z-index:2;background:#fff3c3;padding:10px;border-radius:12px;border:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap} .slotbar input[type=number]{width:65px;padding:7px} .slotbar label{font-size:.9rem} .brief{color:#555;font-size:.95rem} .status:empty{display:none}
 </style>
-<h1>Mario course archive v0.6</h1>
+<h1>Mario course archive v0.7</h1>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
 <div class="controls">
   <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
@@ -54,43 +54,49 @@ const url='https://huggingface.co/datasets/TheGreatRambler/mm2_level/resolve/mai
 const styleNames=['SMB','SMB3','SMW','NSMBU','3D World'];
 const difficultyNames=['Easy','Normal','Expert','Super Expert'];
 const themeNames=['Ground','Underground','Underwater','Desert','Snow','Sky','Forest','Ghost House','Airship','Castle'];
-let file, reader, compressors, transferred=0, busy=false, activeStatus=null;
+let reader, compressors, transferred=0, busy=false, activeStatus=null;
 function slotValue(){const v=$('slot').value; const n=Number(v); if(v===''||!Number.isInteger(n)||n<0||n>179)throw Error('Choose a slot from 000 to 179.');return n}
 function slotText(n){return String(n).padStart(3,'0')}
 function updateSlot(){try{$('slotName').textContent='course_data_'+slotText(slotValue())+'.bcd'}catch{$('slotName').textContent='Choose 000–179'}}
 $('slot').oninput=updateSlot;updateSlot();
-function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,.export'))el.disabled=on;}
+function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,.export'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;}
 function setAppStatus(msg){appStatus.textContent=msg}
 function fmtDate(sec){if(!Number.isFinite(sec)||sec<=0)return '—'; try{return new Date(sec*1000).toLocaleString()}catch{return String(sec)}}
 function fmtNum(n){return Number.isFinite(Number(n))?Number(n).toLocaleString():String(n)}
 function wrText(frames){const n=Number(frames); if(!Number.isFinite(n)||n<0)return '—'; return `${fmtNum(n)} frames (${(n/60).toFixed(2)} s)`}
 function downloadBlob(blob,name,labelText,parent){const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=name; link.className='save'; link.textContent=labelText; parent.append(link); return link;}
-const files=new Map();
+// Bounded session caches. Never retain more than 48 MiB of range data.
+const files=new Map(), ranges=new Map(), pending=new Map(), packed=new Map();
+let rangeBytes=0, libraries;
+function remember(map,key,value,max){map.delete(key);map.set(key,value);while(map.size>max)map.delete(map.keys().next().value);return value;}
+function cached(map,key){if(!map.has(key))return;const v=map.get(key);map.delete(key);map.set(key,v);return v;}
 async function init(target=url){
-  if(files.has(target)){file=files.get(target);return;}
-
-  setAppStatus('Loading parquet reader…');
-  reader=reader??await import('https://cdn.jsdelivr.net/npm/hyparquet/+esm');
-  ({compressors}=await import('https://cdn.jsdelivr.net/npm/hyparquet-compressors/+esm'));
+  const old=cached(files,target);if(old)return old;
+  if(!libraries)libraries=Promise.all([import('https://cdn.jsdelivr.net/npm/hyparquet/+esm'),import('https://cdn.jsdelivr.net/npm/hyparquet-compressors/+esm')]).then(([r,c])=>{reader=r;compressors=c.compressors}).catch(e=>{libraries=null;throw e});
+  await libraries;
   const r=await fetch(target,{headers:{Range:'bytes=0-0'}});
-  if(r.status!==206){await r.body?.cancel(); throw Error('Archive did not honor range requests: '+r.status)}
-  const size=Number(r.headers.get('content-range')?.split('/').pop());
-  await r.arrayBuffer();
-  if(!size) throw Error('Browser cannot read archive size (CORS).');
-  file={byteLength:size, slice:async(start,end)=>{
-    end=end??size;
-    if(end-start>32*1024*1024) throw Error('Range exceeds 32 MB safety limit');
-    if(start===end) return new ArrayBuffer(0);
-    const r=await fetch(target,{headers:{Range:`bytes=${start}-${end-1}`}});
-    if(r.status!==206){await r.body?.cancel(); throw Error('Range refused: '+r.status)}
-    const b=await r.arrayBuffer();
-    transferred += b.byteLength;
-    if(activeStatus)activeStatus.textContent=`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred this session`;else setAppStatus(`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred`);
-    if(b.byteLength !== end-start) throw Error('Unexpected range size');
-    return b;
+  if(r.status!==206){await r.body?.cancel();throw Error('Archive did not honor range requests: '+r.status)}
+  const size=Number(r.headers.get('content-range')?.split('/').pop());await r.arrayBuffer();
+  if(!size)throw Error('Browser cannot read archive size (CORS).');
+  const file={byteLength:size,slice:async(start,end)=>{
+    end=end??size;if(end-start>32*1024*1024)throw Error('Range exceeds 32 MB safety limit');if(start===end)return new ArrayBuffer(0);
+    const key=target+'|'+start+'|'+end;
+    const hit=cached(ranges,key);if(hit)return hit.slice(0);
+    if(!pending.has(key))pending.set(key,(async()=>{
+      const r=await fetch(target,{headers:{Range:`bytes=${start}-${end-1}`}});
+      if(r.status!==206){await r.body?.cancel();throw Error('Range refused: '+r.status)}
+      const b=await r.arrayBuffer();transferred+=b.byteLength;
+      const message=`Reading archive: ${(transferred/1048576).toFixed(2)} MB transferred this session`;
+      if(activeStatus)activeStatus.textContent=message;else setAppStatus(message);
+      if(b.byteLength!==end-start)throw Error('Unexpected range size');
+      if(b.byteLength<=8*1024*1024){ranges.set(key,b);rangeBytes+=b.byteLength;while(rangeBytes>48*1024*1024||ranges.size>512){const k=ranges.keys().next().value;rangeBytes-=ranges.get(k).byteLength;ranges.delete(k);}}
+      return b;
+    })().finally(()=>pending.delete(key)));
+    return (await pending.get(key)).slice(0);
   }};
-  files.set(target,file);
+  return remember(files,target,{file,metadata:null},24);
 }
+async function archive(target){const entry=await init(target);if(!entry.metadata)entry.metadata=reader.parquetMetadataAsync(entry.file).catch(e=>{entry.metadata=null;throw e});return {file:entry.file,metadata:await entry.metadata};}
 const table='7AB1C9D2 CA750936 3003E59C F261014B 2E25160A ED614811 F1AC6240 D59272CD F38549BF 6CF5B327 DA4DB82A 820C435A C95609BA 19BE08B0 738E2B81 ED3C349A 045275D1 E0A73635 1DEBF4DA 9924B0DE 6A1FC367 71970467 FC55ABEB 368D7489 0CC97D1D 17CC441E 3528D152 D0129B53 E12A69E9 13D1BDB7 32EAA9ED 42F41D1B AEA5F51F 42C5D23C 7CC742ED 723BA5F9 DE5B99E3 2C0055A4 C38807B4 4C099B61 C4E4568E 8C29C901 E13B34AC E7C3F212 B67EF941 08038965 8AFD1E6A 8E5341A3 A4C61107 FBAF1418 9B05EF64 3C91734E 82EC6646 FB19F33E 3BDE6FE2 17A84CCA CCDF0CE9 50E4135C FF2658B2 3780F156 7D8F5D68 517CBED1 1FCDDF0D 77A58C94'.split(' ').map(x=>parseInt(x,16));
 function crc(b){let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (~c)>>>0}
 async function pack(raw){
@@ -122,8 +128,8 @@ async function pack(raw){
   return out;
 }
 async function read(start,end,columns,target=url){
-  await init(target);
-  return reader.parquetReadObjects({file, compressors, rowStart:start, rowEnd:end, columns, utf8:!columns.includes('level_data')});
+  const {file,metadata}=await archive(target);
+  return reader.parquetReadObjects({file, metadata, compressors, rowStart:start, rowEnd:end, columns, utf8:!columns.includes('level_data')});
 }
 function makeMeta(row){
   const m=document.createElement('div'); m.className='meta';
@@ -192,24 +198,25 @@ function createMetadataObject(row){
     game_version: row.game_version
   };
 }
+function removeLinks(parent,selector){for(const x of parent.querySelectorAll(selector)){URL.revokeObjectURL(x.href);x.remove();}}
 function renderRows(rows,startIndex){
-  results.replaceChildren();
+  removeLinks(results,"a.save");results.replaceChildren();
   rows.forEach((row,i)=>{
     const a=document.createElement('article');
     const title=document.createElement('div'); title.className='course-title'; title.textContent=row.name || '(Untitled)';
     const desc=document.createElement('div'); desc.className='desc'; desc.textContent=row.description || '—';
-    const meta=makeMeta(row);
+    
     const brief=document.createElement('div');brief.className='brief';brief.textContent=`${styleNames[row.gamestyle]??row.gamestyle} · ${difficultyNames[row.difficulty]??row.difficulty} · ${fmtNum(row.likes)} likes · ${Number(row.clear_rate).toFixed(1)}% clear`;
-    const details=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Show all metadata';details.append(summary,desc,meta);
+    const details=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Show all metadata';details.append(summary,desc);
     const actions=document.createElement('div'); actions.className='actions';
     const exportBtn=document.createElement('button'); exportBtn.textContent='Prepare .bcd'; exportBtn.className='export';
     const metaBtn=document.createElement('button'); metaBtn.textContent='Prepare metadata.json';
     const status=document.createElement('div'); status.className='status small'; status.textContent='';
 
-    metaBtn.onclick=()=>{
+    metaBtn.onclick=async()=>{
       try{
-        const obj=createMetadataObject(row);
-        actions.querySelectorAll('a.meta-save').forEach(x=>x.remove());
+        const obj=createMetadataObject(await fullRow(row));
+        removeLinks(actions,'a.meta-save');
         downloadBlob(new Blob([JSON.stringify(obj,(_k,v)=>typeof v==='bigint'?v.toString():v,2)],{type:'application/json'}), `mm2_${row.data_id}_metadata.json`, 'Save metadata.json', actions).classList.add('meta-save');
         status.className='status ok small';
         status.textContent='Metadata prepared. Tap Save metadata.json.';
@@ -227,11 +234,13 @@ function renderRows(rows,startIndex){
         status.className='status small';
         status.textContent='Fetching level_data from archive…';
         const index=row._index??(startIndex+i);
-        const [detailRow]=await read(index,index+1,['level_data'],row._url??url);
+        const cacheKey=(row._url??url)+"|"+index;
+        let out=cached(packed,cacheKey);
+        if(!out){const [detailRow]=await read(index,index+1,['level_data'],row._url??url);
         const raw=detailRow.level_data;
         status.textContent=`Archive payload received: ${raw?.byteLength??raw?.length??0} bytes. Packing .bcd…`;
-        const out=await pack(raw);
-        actions.querySelectorAll('a.bcd-save').forEach(x=>x.remove());
+        out=remember(packed,cacheKey,await pack(raw),12); }
+        removeLinks(actions,'a.bcd-save');
         const link=downloadBlob(new Blob([out],{type:'application/octet-stream'}), filename, 'Save '+filename, actions);link.classList.add('bcd-save');
         status.className='status ok small';
         status.textContent=`Course prepared successfully: ${out.length} bytes. Tap Save ${filename}.`;
@@ -242,6 +251,8 @@ function renderRows(rows,startIndex){
     };
 
     actions.append(exportBtn);details.append(metaBtn);
+    let expanded=false, loading=false;
+    details.addEventListener('toggle',async()=>{if(!details.open||expanded||loading)return;loading=true;details.querySelectorAll('.detail-note').forEach(x=>x.remove());const note=document.createElement('small');note.className='detail-note';note.textContent='Loading details…';details.insertBefore(note,metaBtn);try{const full=await fullRow(row);desc.textContent=full.description||'—';details.insertBefore(makeMeta(full),metaBtn);expanded=true;}catch(e){note.textContent=String(e)+' — close and reopen to retry.';return;}finally{loading=false;if(expanded)note.remove();}});
     a.append(title, brief, details, actions, status);
     results.append(a);
   });
@@ -265,6 +276,9 @@ async function browse(){
 }
 
 const metadataColumns=['data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid'];
+const briefColumns=['data_id','name','uploaded','gamestyle','difficulty','likes','plays','clear_rate'];
+const detailCache=new Map();
+async function fullRow(row){if(Object.hasOwn(row,'description'))return row;const key=row._url+'|'+row._index;let promise=cached(detailCache,key);if(!promise){promise=read(row._index,row._index+1,metadataColumns.filter(c=>!briefColumns.includes(c)),row._url).then(([r])=>({...row,...r})).catch(e=>{detailCache.delete(key);throw e});remember(detailCache,key,promise,80);}return promise;}
 let ranked=[], shown=0, shardList;
 const base='https://huggingface.co';
 async function getShards(){
@@ -287,15 +301,16 @@ async function discover(){
  const count=Number($('sample').value), sort=$('sort').value, diff=$('difficulty').value, style=$('style').value, minplays=Number($('minplays').value), minclear=Number($('minclear').value);
  let shards; try{shards=await getShards()}catch(e){shards=[url];setAppStatus('Shard listing unavailable; sampling first shard only.');}
  const rows=[], seen=new Set(); let blocks= Math.min(5,Math.max(1,Math.ceil(count/200))), failed=0, used=new Set();
- for(let j=0;j<blocks;j++){
-  const target=shards[Math.floor(Math.random()*shards.length)];
-  try{
-   await init(target); const md=await reader.parquetMetadataAsync(file); const total=Number(md.num_rows);
+ const jobs=Array.from({length:blocks},()=>shards[Math.floor(Math.random()*shards.length)]);
+ // Keep sampling order deterministic relative to the selected jobs; at most three blocks in flight.
+ for(let j=0;j<jobs.length;j+=3){
+  const batches=await Promise.allSettled(jobs.slice(j,j+3).map(async target=>{
+   const {metadata:md}=await archive(target);const total=Number(md.num_rows);
    if(!Number.isSafeInteger(total)||total<=0)throw Error('Invalid shard row count');
-   const length=Math.min(total,Math.ceil(count/blocks)), start=Math.floor(Math.random()*(total-length+1));
-   const batch=await read(start,start+length,metadataColumns,target);
-   batch.forEach((row,i)=>{if(!seen.has(String(row.data_id))){seen.add(String(row.data_id));rows.push({...row,_index:start+i,_url:target});}});used.add(target);
-  }catch(e){failed++;setAppStatus('Sample block failed: '+e.message);}
+   const length=Math.min(total,Math.ceil(count/blocks)),start=Math.floor(Math.random()*(total-length+1));
+   const batch=await read(start,start+length,briefColumns,target);return {target,start,batch};
+  }));
+  for(const result of batches){if(result.status==='rejected'){failed++;continue;}const {target,start,batch}=result.value;batch.forEach((row,i)=>{if(!seen.has(String(row.data_id))){seen.add(String(row.data_id));rows.push({...row,_index:start+i,_url:target});}});used.add(target);}
  }
  if(!rows.length)throw Error('No metadata samples retrieved. Try again or use Browse 10 courses.');
  ranked=rows.filter(r=>(diff===''||Number(r.difficulty)===Number(diff))&&(style===''||Number(r.gamestyle)===Number(style))&&Number(r.plays)>=minplays&&Number(r.clear_rate)>=minclear);
