@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.9.2</title>
+<title>Mario course archive v0.11.2</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -40,8 +40,11 @@
 .browse-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
 .browse-controls>label{grid-column:1/-1}
 .browse-controls>button{width:100%;min-width:0;padding:10px 6px;font-size:clamp(12px,3.6vw,16px);min-height:44px;white-space:nowrap}
+
+.librarybar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.librarybar button{flex:1;font-size:.85rem;padding:9px}.searchfield{flex-basis:100%}.controls .searchfield input{width:100%}.absolute{flex-basis:100%;display:flex;align-items:center;gap:8px}.absolute input{width:22px;height:22px;accent-color:#289449}.bookmark{font-size:.8rem;padding:7px 10px;margin-bottom:10px;background:#fffdf5}.bookmark[aria-pressed=true]{background:#ffd426}.targetfield input{width:100px}#stopSearch{background:#fffdf5}#stopSearch[hidden]{display:none}
+.sync-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sync-setup input{display:block;width:100%;margin-top:4px}.sync-help{font-size:.85rem}.sync-help li{margin:5px 0}.sync-help a{color:#14589c}.sync-help small{display:block;color:#555}@media(max-width:350px){.sync-setup{grid-template-columns:1fr}}
 </style>
-<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.9.2</span></h1></div></div></header>
+<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.11.2</span></h1></div></div></header>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
 <div class="controls browse-controls">
   <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
@@ -49,14 +52,14 @@
   <button id="random">Random page</button>
 </div>
 <details open><summary>Discover and rank courses</summary>
-<div class="controls"><label>Sort by<br><select id="sort"><option value="recommended" selected>Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label>
+<div class="controls"><label class="searchfield">Fuzzy title / description search (日本語 OK)<br><input id="query" type="search" placeholder="e.g. Yoshi, ヨッシー, 城" autocomplete="off"></label><label>Sort by<br><select id="sort"><option value="recommended" selected>Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label>
 <label>Difficulty<br><select id="difficulty"><option value="">Any</option><option value="0">Easy</option><option value="1">Normal</option><option value="2">Expert</option><option value="3">Super Expert</option></select></label>
 <label>Style<br><select id="style"><option value="">Any</option><option value="0">SMB</option><option value="1">SMB3</option><option value="2">SMW</option><option value="3">NSMBU</option><option value="4">3D World</option></select></label>
 <label>Minimum plays<br><input id="minplays" type="number" min="0" value="20"></label>
 <label>Minimum clear %<br><input id="minclear" type="number" min="0" max="100" value="0"></label>
 <label>Sample size<br><select id="sample"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label>
-<button id="discover">Discover courses</button><button id="more" disabled>More results</button></div><small>Random blocks across available shards, not a global ranking. Metadata only; course data is fetched on demand.</small></details>
-<div id="appStatus" role="status">Ready. Internet required.</div><progress id="appProgress" class="task-progress" aria-label="Course search progress" hidden></progress>
+<label class="absolute"><input id="absolute" type="checkbox"> Absolute result count (repeat sampling)</label><label class="targetfield" id="targetLabel" hidden>Target matches<br><input id="targetCount" type="number" min="1" max="1000" value="20"></label><button id="stopSearch" hidden>Stop search</button><button id="discover">Discover courses</button><button id="more" disabled>More results</button></div><small>Random blocks across available shards, not a global ranking. Metadata only; course data is fetched on demand.</small></details>
+<div class="librarybar"><button id="showBookmarks">★ Bookmarks (0)</button><button id="showHistory">Recent downloads (0)</button></div><details id="syncPanel"><summary>GitHub library sync</summary><div class="sync-setup"><label>Repository owner<input id="syncOwner" type="text" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label><label>Private repository<input id="syncRepo" type="text" placeholder="smm2-library" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div><details class="sync-help"><summary>First-time setup</summary><ol><li><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create a private repository</a> and initialize it with a README.</li><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Generate a fine-grained access token</a>. Select only that repository and grant Contents: Read and write. Leave other optional permissions disabled.</li><li>Enter the owner, repository name and token here. Connect &amp; sync creates library.json automatically.</li></ol><small>Use a dedicated private repository. Never share your token. Connecting merges this device's library with the selected repository.</small></details><label>Fine-grained token <input id="syncToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box"></label><div class="librarybar"><button id="syncConnect">Connect &amp; sync</button><button id="syncNow" disabled>Sync now</button><button id="syncDisconnect" disabled>Disconnect</button></div><label><input id="syncAuto" type="checkbox" checked> Automatically sync local changes while connected</label><p id="syncStatus" role="status" class="small">Disconnected. Local library remains available.</p></details><div id="appStatus" role="status">Ready. Internet required.</div><progress id="appProgress" class="task-progress" aria-label="Course search progress" hidden></progress>
 <div class="slotbar"><label>File slot (000–179) <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span><small style="flex-basis:100%;color:#555">180 file numbers; each target slot must already exist in your save.</small><div class="batchbar"><strong id="batchCount">0 selected</strong><button id="batchPrepare" disabled>Prepare ZIP</button><button id="batchClear" disabled>Clear</button><span id="batchRange" class="small"></span><div id="batchStatus" role="status" aria-live="polite"></div><progress id="batchProgress" class="task-progress" aria-label="Batch preparation progress" hidden></progress><div id="batchLinks"></div></div></div>
 <div class="resultbar" id="resultbar" hidden><strong>COURSES</strong><label>Order <select id="resultSort"><option value="archive">Archive order</option><option value="recommended">Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label><small>Recommended balances approval, popularity and statistical confidence. Rankings apply to the current sample only.</small></div>
 <section id="results"></section>
@@ -70,12 +73,51 @@ const difficultyNames=['Easy','Normal','Expert','Super Expert'];
 const themeNames=['Ground','Underground','Underwater','Desert','Snow','Sky','Forest','Ghost House','Airship','Castle'];
 let reader, compressors, transferred=0, busy=false, activeStatus=null;
 const selected=new Map();
+const storageKey='mm2-archive-library-v1';
+let library={bookmarks:[],history:[]},storageWarning='', stopRequested=false;
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&Array.isArray(saved.bookmarks)&&Array.isArray(saved.history))library=saved;}catch(e){storageWarning='Local storage unavailable; library may not persist.';}
+function compactRow(row){const out={_url:row._url,_index:row._index};for(const k of ['data_id','name','description','uploaded','gamestyle','difficulty','likes','plays','clear_rate','boos'])if(row[k]!==undefined)out[k]=typeof row[k]==='bigint'?String(row[k]):row[k];return out;}
+function persistLibrary(schedule=true){try{localStorage.setItem(storageKey,JSON.stringify(library));}catch(e){storageWarning='Local storage unavailable or full; changes are session-only.';}updateLibraryButtons();if(storageWarning)setAppStatus(storageWarning);if(schedule)queueSync();}
+function updateLibraryButtons(){$('showBookmarks').textContent='★ Bookmarks ('+library.bookmarks.length+')';$('showHistory').textContent='Recent downloads ('+library.history.length+')';}
+function recordDownloads(rows){for(const row of rows){const k=rowKey(row);library.history=library.history.filter(x=>rowKey(x)!==k);library.history.unshift({...compactRow(row),downloadedAt:new Date().toISOString()});}library.history=library.history.slice(0,10);persistLibrary();}
+function showLibrary(mode){if(busy)return;currentMode=mode;currentRows=(mode==='bookmarks'?library.bookmarks:library.history).slice();ranked=orderRows(currentRows,'archive');shown=0;sampleNote=mode==='bookmarks'?'Saved on this device.':'Last 10 distinct courses whose Save link was tapped.';$('resultbar').hidden=false;$('resultSort').value='archive';displayRanked();}
+$('showBookmarks').onclick=()=>showLibrary('bookmarks');$('showHistory').onclick=()=>showLibrary('history');updateLibraryButtons();
+
+// Sync uses a per-bookmark last-write-wins record, including removal tombstones.
+const syncConfigKey=storageKey+'-sync-config';
+let repoURL='';
+try{const cfg=JSON.parse(localStorage.getItem(syncConfigKey)||'null');if(cfg){$('syncOwner').value=cfg.owner||'';$('syncRepo').value=cfg.repo||'';}}catch{}
+function repositoryURL(owner,repo){if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,99}$/.test(owner)||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo)||repo==='.'||repo==='..')throw Error('Enter a valid GitHub owner and repository name.');return 'https://api.github.com/repos/'+encodeURIComponent(owner)+'/'+encodeURIComponent(repo);}
+function syncFields(connected){$('syncOwner').disabled=$('syncRepo').disabled=$('syncToken').disabled=$('syncConnect').disabled=connected;$('syncNow').disabled=$('syncDisconnect').disabled=!connected;}
+let token='', syncRunning=false, syncAgain=false, syncTimer, syncGeneration=0;
+let edits={};try{edits=JSON.parse(localStorage.getItem(storageKey+'-edits')||'{}')||{}}catch{}
+function saveEdits(){try{localStorage.setItem(storageKey+'-edits',JSON.stringify(edits))}catch{}}
+function bookmarkChange(row,present){edits[rowKey(row)]={at:Date.now(),present,row:compactRow(row)};saveEdits();}
+function validRow(r){return r&&typeof r._url==='string'&&/^https:\/\/huggingface\.co\/datasets\/TheGreatRambler\/mm2_level\/resolve\/main\/data\/train-[^/?#]+\.parquet$/.test(r._url)&&Number.isSafeInteger(r._index)&&r._index>=0;}
+function localState(){const records={...edits};for(const r of library.bookmarks){if(!records[rowKey(r)])records[rowKey(r)]={at:0,present:true,row:compactRow(r)};}return {version:1,records,history:library.history};}
+function mergeStates(a,b){const records={};for(const state of [a,b])for(const x of Object.values(state.records||{})){if(!validRow(x.row)||!Number.isFinite(x.at)||typeof x.present!=='boolean')continue;const k=rowKey(x.row),old=records[k];if(!old||x.at>old.at||(x.at===old.at&&!x.present))records[k]={at:x.at,present:x.present,row:compactRow(x.row)};}const h=new Map();for(const r of [...(a.history||[]),...(b.history||[])]){if(!validRow(r)||!Number.isFinite(Date.parse(r.downloadedAt)))continue;const k=rowKey(r);if(!h.has(k)||Date.parse(r.downloadedAt)>Date.parse(h.get(k).downloadedAt))h.set(k,{...compactRow(r),downloadedAt:r.downloadedAt});}return {version:1,records,history:[...h.values()].sort((a,b)=>Date.parse(b.downloadedAt)-Date.parse(a.downloadedAt)).slice(0,10)};}
+function encodeJSON(o){const b=new TextEncoder().encode(JSON.stringify(o,null,2));let str='';for(let i=0;i<b.length;i+=8192)str+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(str);}
+function decodeJSON(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));}
+function syncStatus(s){$('syncStatus').textContent=s;}
+function queueSync(){if(!token||!$('syncAuto').checked)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncLibrary,800);}
+async function syncLibrary(){if(!token)return;if(syncRunning){syncAgain=true;return;}syncRunning=true;const generation=syncGeneration, auth=token, target=repoURL, syncURL=target+'/contents/library.json';const headers={Authorization:'Bearer '+auth,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};const check=()=>{if(generation!==syncGeneration)throw Error('Disconnected');};syncStatus('Synchronizing…');try{const repoResponse=await fetch(target,{headers,cache:'no-store'});check();if(!repoResponse.ok)throw Error('Repository inaccessible ('+repoResponse.status+'). Check owner, name and token permissions.');const info=await repoResponse.json();check();if(info.private!==true)throw Error('Sync requires a private repository. No library data was sent.');for(let attempt=0;attempt<4;attempt++){check();const res=await fetch(syncURL,{headers,cache:'no-store'});check();let remote={records:{},history:[]},sha;if(res.ok){const file=await res.json();sha=file.sha;remote=decodeJSON(file.content);if(remote.version!==1||!remote.records||!Array.isArray(remote.history))throw Error('Unrecognized remote library format; not overwritten.');}else if(res.status===404){// Missing library file: initialize it below.
+}else throw Error('GitHub read failed ('+res.status+').');check();const merged=mergeStates(localState(),remote);if(!sha||JSON.stringify(merged)!==JSON.stringify(remote)){const put=await fetch(syncURL,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Synchronize Mario course library',content:encodeJSON(merged),...(sha?{sha}:{})})});check();if(put.status===409||put.status===422){if(attempt<3)continue;}if(!put.ok)throw Error('GitHub write failed ('+put.status+'). Check Contents read/write access.');}const final=mergeStates(localState(),merged);edits=final.records;saveEdits();library={bookmarks:Object.values(edits).filter(x=>x.present).sort((a,b)=>b.at-a.at).map(x=>x.row),history:final.history};persistLibrary(false);if(JSON.stringify(final)!==JSON.stringify(merged))syncAgain=true;syncStatus('Synced '+new Date().toLocaleTimeString()+' · '+library.bookmarks.length+' bookmarks · '+library.history.length+' recent courses. Reopen the library view to refresh its cards.');return;} }catch(e){if(generation===syncGeneration)syncStatus(String(e)+' Local changes retained. Retry Sync now.');}finally{syncRunning=false;if(syncAgain){syncAgain=false;if(token)syncLibrary();}}}
+$('syncConnect').onclick=()=>{const t=$('syncToken').value.trim(),owner=$('syncOwner').value.trim(),repo=$('syncRepo').value.trim();if(!t){syncStatus('Enter your token first.');return;}try{repoURL=repositoryURL(owner,repo);}catch(e){syncStatus(String(e));return;}try{localStorage.setItem(syncConfigKey,JSON.stringify({owner,repo}));}catch{}token=t;$('syncToken').value='';syncGeneration++;syncFields(true);syncLibrary();};
+$('syncNow').onclick=syncLibrary;$('syncDisconnect').onclick=()=>{token='';repoURL='';syncGeneration++;clearTimeout(syncTimer);syncAgain=false;syncFields(false);syncStatus('Disconnected. Local library retained.');};
+
+$('absolute').onchange=()=>{$('targetLabel').hidden=!$('absolute').checked;};$('stopSearch').onclick=()=>{stopRequested=true;$('stopSearch').disabled=true;setAppStatus('Stopping after current requests…');};
+// Unicode normalization: full-width/half-width, case, katakana to hiragana.
+function normalizeText(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[^\p{L}\p{N}\p{M}ー]+/gu,' ').trim();}
+function editDistance(a,b){let older=null,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++){cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],older[j-2]+1);}older=prev;prev=cur;}return prev[b.length];}
+function fuzzyToken(token,text){if(text.includes(token))return true;if(token.length<3||token.length>64)return false;const max=token.length>=7?2:1;for(const word of text.split(' ')){if(Math.abs(word.length-token.length)<=max&&editDistance(token,word)<=max)return true;for(let n=Math.max(2,token.length-max);n<=token.length+max;n++)for(let i=0;i+n<=word.length;i++)if(editDistance(token,word.slice(i,i+n))<=max)return true;}return false;}
+function matchesText(row,tokens){if(!tokens.length)return true;const text=normalizeText(row.name+' '+(row.description??''));return tokens.every(t=>fuzzyToken(t,text));}
+
 function rowKey(row){return row._url+"|"+row._index}
 function slotValue(){const v=$('slot').value; const n=Number(v); if(v===''||!Number.isInteger(n)||n<0||n>179)throw Error('Choose a slot from 000 to 179.');return n}
 function slotText(n){return String(n).padStart(3,'0')}
 function updateSlot(){try{$('slotName').textContent='course_data_'+slotText(slotValue())+'.bcd'}catch{$('slotName').textContent='Choose 000–179'}}
 $('slot').oninput=()=>{updateSlot();invalidateBatch();refreshBatch();};updateSlot();
-function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;refreshBatch();}
+function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#query,#absolute,#targetCount,#showBookmarks,#showHistory,.bookmark,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;refreshBatch();}
 function setAppStatus(msg){appStatus.textContent=msg}
 function showProgress(el,value,max=1){el.hidden=false;el.max=max;if(value===null)el.removeAttribute('value');else el.value=value;}
 function hideProgress(el){el.hidden=true;el.removeAttribute('value');}
@@ -237,13 +279,13 @@ async function makeZip(entries,onProgress){const parts=[],central=[];let offset=
  const c=new Uint8Array(46+n.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(14,33,true);w.setUint32(16,sum,true);w.setUint32(20,data.length,true);w.setUint32(24,data.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);c.set(n,46);parts.push(h,data);central.push(c);offset+=h.length+data.length;centralSize+=c.length;zipped++;onProgress?.(zipped,entries.length);if(zipped%4===0)await yieldPaint();}
  const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});}
 $('batchClear').onclick=()=>{selected.clear();invalidateBatch();refreshBatch();};
-$('batchPrepare').onclick=async()=>{if(busy)return;const status=$('batchStatus');try{const start=slotValue(),rows=[...selected.values()];if(!rows.length||start+rows.length>180)throw Error('Selection exceeds remaining slots');invalidateBatch();lock(true);const meter=$('batchProgress');showProgress(meter,0,rows.length);const entries=[];for(let i=0;i<rows.length;i++){const row=rows[i],name='course_data_'+slotText(start+i)+'.bcd';status.textContent=`Preparing ${i+1}/${rows.length}: ${row.name} → ${name}`;const progress={set textContent(msg){status.textContent=`${i+1}/${rows.length} • ${row.name}: ${msg}`;}};activeStatus=progress;entries.push({name,data:await getPacked(row,progress)});showProgress(meter,i+1,rows.length);status.textContent=`Prepared ${i+1}/${rows.length} courses`;await yieldPaint();}status.textContent='Building ZIP…';showProgress(meter,0,entries.length);await yieldPaint();const blob=await makeZip(entries,(done,total)=>{showProgress(meter,done,total);status.textContent=`Building ZIP: ${done}/${total} files bundled`;});const name=`courses_${slotText(start)}-${slotText(start+rows.length-1)}.zip`;downloadBlob(blob,name,'Save '+name,$('batchLinks'));status.textContent=`ZIP ready: ${rows.length} courses, ${(blob.size/1048576).toFixed(1)} MiB. Tap Save ZIP link.`;}catch(e){status.textContent='Batch failed: '+e+' — selection retained; retry.';}finally{activeStatus=null;hideProgress($('batchProgress'));lock(false);}};
+$('batchPrepare').onclick=async()=>{if(busy)return;const status=$('batchStatus');try{const start=slotValue(),rows=[...selected.values()];if(!rows.length||start+rows.length>180)throw Error('Selection exceeds remaining slots');invalidateBatch();lock(true);const meter=$('batchProgress');showProgress(meter,0,rows.length);const entries=[];for(let i=0;i<rows.length;i++){const row=rows[i],name='course_data_'+slotText(start+i)+'.bcd';status.textContent=`Preparing ${i+1}/${rows.length}: ${row.name} → ${name}`;const progress={set textContent(msg){status.textContent=`${i+1}/${rows.length} • ${row.name}: ${msg}`;}};activeStatus=progress;entries.push({name,data:await getPacked(row,progress)});showProgress(meter,i+1,rows.length);status.textContent=`Prepared ${i+1}/${rows.length} courses`;await yieldPaint();}status.textContent='Building ZIP…';showProgress(meter,0,entries.length);await yieldPaint();const blob=await makeZip(entries,(done,total)=>{showProgress(meter,done,total);status.textContent=`Building ZIP: ${done}/${total} files bundled`;});const name=`courses_${slotText(start)}-${slotText(start+rows.length-1)}.zip`;downloadBlob(blob,name,'Save '+name,$('batchLinks')).addEventListener('click',()=>recordDownloads(rows));status.textContent=`ZIP ready: ${rows.length} courses, ${(blob.size/1048576).toFixed(1)} MiB. Tap Save ZIP link.`;}catch(e){status.textContent='Batch failed: '+e+' — selection retained; retry.';}finally{activeStatus=null;hideProgress($('batchProgress'));lock(false);}};
 
 function renderRows(rows,startIndex){
   removeLinks(results,"a.save");results.replaceChildren();
   rows.forEach((row,i)=>{
     const a=document.createElement('article');
-    const pick=document.createElement('label');pick.className='pick';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.key=rowKey(row);cb.disabled=busy;const pickText=document.createElement('span');pick.append(cb,pickText);cb.onchange=()=>{if(cb.checked)selected.set(rowKey(row),row);else selected.delete(rowKey(row));invalidateBatch();refreshBatch();};a.append(pick);
+    const pick=document.createElement('label');pick.className='pick';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.key=rowKey(row);cb.disabled=busy;const pickText=document.createElement('span');pick.append(cb,pickText);cb.onchange=()=>{if(cb.checked)selected.set(rowKey(row),row);else selected.delete(rowKey(row));invalidateBatch();refreshBatch();};a.append(pick);const mark=document.createElement('button');mark.className='bookmark';function updateMark(){const yes=library.bookmarks.some(x=>rowKey(x)===rowKey(row));mark.textContent=yes?'★ Bookmarked':'☆ Bookmark';mark.setAttribute('aria-pressed',String(yes));}updateMark();mark.disabled=busy;mark.onclick=()=>{const key=rowKey(row);const exists=library.bookmarks.some(x=>rowKey(x)===key);if(exists)library.bookmarks=library.bookmarks.filter(x=>rowKey(x)!==key);else library.bookmarks.unshift(compactRow(row));bookmarkChange(row,!exists);persistLibrary();updateMark();if(currentMode==='bookmarks')showLibrary('bookmarks');};a.append(mark);
     const title=document.createElement('div'); title.className='course-title'; title.textContent=row.name || '(Untitled)';
     const desc=document.createElement('div'); desc.className='desc'; desc.textContent=row.description || '—';
     
@@ -282,7 +324,7 @@ function renderRows(rows,startIndex){
         status.textContent=`Archive payload received: ${raw?.byteLength??raw?.length??0} bytes. Packing .bcd…`;
         out=remember(packed,cacheKey,await pack(raw),12); }
         removeLinks(actions,'a.bcd-save');
-        const link=downloadBlob(new Blob([out],{type:'application/octet-stream'}), filename, 'Save '+filename, actions);link.classList.add('bcd-save');
+        const link=downloadBlob(new Blob([out],{type:'application/octet-stream'}), filename, 'Save '+filename, actions);link.classList.add('bcd-save');link.addEventListener('click',()=>recordDownloads([row]));
         status.className='status ok small';
         status.textContent=`Course prepared successfully: ${out.length} bytes. Tap Save ${filename}.`;
       }catch(e){
@@ -320,7 +362,7 @@ async function browse(){
 const metadataColumns=['data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid'];
 const briefColumns=['data_id','name','uploaded','gamestyle','difficulty','likes','plays','clear_rate','boos'];
 const detailCache=new Map();
-async function fullRow(row){if(Object.hasOwn(row,'description'))return row;const key=row._url+'|'+row._index;let promise=cached(detailCache,key);if(!promise){promise=read(row._index,row._index+1,metadataColumns.filter(c=>!briefColumns.includes(c)),row._url).then(([r])=>({...row,...r})).catch(e=>{detailCache.delete(key);throw e});remember(detailCache,key,promise,80);}return promise;}
+async function fullRow(row){if(Object.hasOwn(row,'theme'))return row;const key=row._url+'|'+row._index;let promise=cached(detailCache,key);if(!promise){promise=read(row._index,row._index+1,metadataColumns.filter(c=>!briefColumns.includes(c)),row._url).then(([r])=>({...row,...r})).catch(e=>{detailCache.delete(key);throw e});remember(detailCache,key,promise,80);}return promise;}
 let ranked=[], shown=0, shardList, currentRows=[], currentMode='browse', sampleNote='';
 // Heuristic: Bayesian smoothing reduces inflated ratios on tiny samples.
 // Popularity is logarithmic and capped; difficulty is intentionally neutral.
@@ -339,7 +381,7 @@ function orderRows(rows,sort){
  const score=r=>sort==='recommended'?recommendation(r):sort==='ratio'?Number(r.likes)/Math.max(1,Number(r.plays)):sort==='plays'?Number(r.plays):sort==='easy'?Number(r.clear_rate):sort==='hard'?-Number(r.clear_rate):sort==='new'?Number(r.uploaded):Number(r.likes);
  return ordered.sort((a,b)=>score(b)-score(a)||Number(a.data_id)-Number(b.data_id));
 }
-$('resultSort').onchange=()=>{if(busy)return;const sort=$('resultSort').value;if(currentMode==='discover'){ranked=orderRows(currentRows,sort);shown=0;displayRanked();}else renderRows(orderRows(currentRows,sort),0);};
+$('resultSort').onchange=()=>{if(busy)return;const sort=$('resultSort').value;if(currentMode!=='browse'){ranked=orderRows(currentRows,sort);shown=0;displayRanked();}else renderRows(orderRows(currentRows,sort),0);};
 const base='https://huggingface.co';
 async function getShards(){
  if(shardList)return shardList;
@@ -353,33 +395,36 @@ async function getShards(){
 function displayRanked(){
  renderRows(ranked.slice(shown,shown+20),0);
  $('more').disabled=shown+20>=ranked.length;
- setAppStatus(`Ranked sample: ${ranked.length} matches. Showing ${ranked.length?shown+1:0}–${Math.min(shown+20,ranked.length)}. ${(transferred/1048576).toFixed(2)} MB transferred this session. ${sampleNote}`);
+ setAppStatus(` ${currentMode==='bookmarks'?'Bookmarks':currentMode==='history'?'Recent downloads':'Ranked sample'}: ${ranked.length} matches. Showing ${ranked.length?shown+1:0}–${Math.min(shown+20,ranked.length)}. ${(transferred/1048576).toFixed(2)} MB transferred this session. ${sampleNote}`);
 }
 async function discover(){
  if(busy)return; lock(true); $('more').disabled=true;showProgress($('appProgress'),null);setAppStatus('Finding archive shards…');
  try{
  const count=Number($('sample').value), sort=$('sort').value, diff=$('difficulty').value, style=$('style').value, minplays=Number($('minplays').value), minclear=Number($('minclear').value);
  let shards; try{shards=await getShards()}catch(e){shards=[url];setAppStatus('Shard listing unavailable; sampling first shard only.');}
- const rows=[], seen=new Set(); let blocks= Math.min(5,Math.max(1,Math.ceil(count/200))), failed=0, used=new Set();
- const jobs=Array.from({length:blocks},()=>shards[Math.floor(Math.random()*shards.length)]);
- let completed=0;showProgress($('appProgress'),0,blocks);discoveryLabel=`Sampling archive: 0/${blocks} blocks completed`;setAppStatus(discoveryLabel);
- // Keep sampling order deterministic relative to the selected jobs; at most three blocks in flight.
- for(let j=0;j<jobs.length;j+=3){
-  const batches=await Promise.allSettled(jobs.slice(j,j+3).map(async target=>{
-   try{const {metadata:md}=await archive(target);const total=Number(md.num_rows);
-   if(!Number.isSafeInteger(total)||total<=0)throw Error('Invalid shard row count');
-   const length=Math.min(total,Math.ceil(count/blocks)),start=Math.floor(Math.random()*(total-length+1));
-   const batch=await read(start,start+length,briefColumns,target);return {target,start,batch};
-   }finally{completed++;showProgress($('appProgress'),completed,blocks);discoveryLabel=`Sampling archive: ${completed}/${blocks} blocks completed`;setAppStatus(discoveryLabel);}
-  }));
-  for(const result of batches){if(result.status==='rejected'){failed++;continue;}const {target,start,batch}=result.value;batch.forEach((row,i)=>{if(!seen.has(String(row.data_id))){seen.add(String(row.data_id));rows.push({...row,_index:start+i,_url:target});}});used.add(target);}
+ const tokens=normalizeText($('query').value).split(' ').filter(Boolean).slice(0,12), absolute=$('absolute').checked, targetCount=Number($('targetCount').value);
+ if(absolute&&(!Number.isInteger(targetCount)||targetCount<1||targetCount>1000))throw Error('Target must be 1–1000.');
+ const columns=tokens.length?[...briefColumns,'description']:briefColumns;
+ const rows=[], matches=[], seen=new Set(), used=new Set();let failed=0, rounds=0, completed=0;
+ const blocks=Math.min(5,Math.max(1,Math.ceil(count/200))), maxRounds=absolute?Math.min(50,Math.max(1,Math.floor(100000/count))):1, startBytes=transferred;
+ stopRequested=false;$('stopSearch').hidden=!absolute;$('stopSearch').disabled=false;
+ function updateSearch(){showProgress($('appProgress'),absolute?Math.min(matches.length,targetCount):completed,absolute?targetCount:blocks);discoveryLabel=absolute?`Found ${matches.length}/${targetCount} matches • ${rows.length} sampled • batch ${rounds}/${maxRounds}`:`Sampling archive: ${completed}/${blocks} blocks completed`;setAppStatus(discoveryLabel);}
+ const qualifies=r=>(diff===''||Number(r.difficulty)===Number(diff))&&(style===''||Number(r.gamestyle)===Number(style))&&Number(r.plays)>=minplays&&Number(r.clear_rate)>=minclear&&matchesText(r,tokens);
+ while(rounds<maxRounds&&!stopRequested&&(!absolute||matches.length<targetCount)&&transferred-startBytes<128*1048576){
+  rounds++;const jobs=Array.from({length:blocks},()=>shards[Math.floor(Math.random()*shards.length)]);updateSearch();
+  for(let j=0;j<jobs.length;j+=3){if(stopRequested||(absolute&&transferred-startBytes>=128*1048576))break;
+   const batches=await Promise.allSettled(jobs.slice(j,j+3).map(async target=>{try{const {metadata:md}=await archive(target);const total=Number(md.num_rows);if(!Number.isSafeInteger(total)||total<=0)throw Error('Invalid shard row count');const length=Math.min(total,Math.ceil(count/blocks)),start=Math.floor(Math.random()*(total-length+1));return {target,start,batch:await read(start,start+length,columns,target)};}finally{completed++;updateSearch();}}));
+   for(const result of batches){if(result.status==='rejected'){failed++;continue;}const {target,start,batch}=result.value;batch.forEach((row,i)=>{if(!seen.has(String(row.data_id))){seen.add(String(row.data_id));const r={...row,_index:start+i,_url:target};rows.push(r);if(qualifies(r))matches.push(r);}});used.add(target);}updateSearch();await yieldPaint();
+   if(absolute&&matches.length>=targetCount)break;
+  }
+  if(failed===completed&&completed>=blocks)break;
  }
- if(!rows.length)throw Error('No metadata samples retrieved. Try again or use Browse 10 courses.');
- currentRows=rows.filter(r=>(diff===''||Number(r.difficulty)===Number(diff))&&(style===''||Number(r.gamestyle)===Number(style))&&Number(r.plays)>=minplays&&Number(r.clear_rate)>=minclear);
+ if(!rows.length&&!stopRequested)throw Error('No metadata samples retrieved. Try again or use Browse 10 courses.');
+ currentRows=absolute?orderRows(matches,sort).slice(0,targetCount):matches;
  currentMode='discover';ranked=orderRows(currentRows,sort);$('resultbar').hidden=false;$('resultSort').value=sort;
- sampleNote=`Sampled ${rows.length} unique courses from ${used.size} shard(s). ${failed?failed+' blocks failed. ':''}${shards.length===1?'First shard only.':''}`;
+ sampleNote=`Sampled ${rows.length} unique courses from ${used.size} shard(s). ${failed?failed+' blocks failed. ':''}${shards.length===1?'First shard only. ':''}${absolute&&matches.length<targetCount?(stopRequested?'Stopped by user. ':'Search safety limit or failed requests reached. ')+`Found ${matches.length} of ${targetCount} requested.`:''}`;
  shown=0;displayRanked();
- }catch(e){setAppStatus(String(e));}finally{discoveryLabel='';hideProgress($('appProgress'));lock(false);}
+ }catch(e){setAppStatus(String(e));}finally{$('stopSearch').hidden=true;discoveryLabel='';hideProgress($('appProgress'));lock(false);}
 }
 $('discover').onclick=discover;
 $('more').onclick=()=>{if(!busy&&shown+20<ranked.length){shown+=20;displayRanked();}};
