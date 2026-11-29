@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.14 Experimental</title>
+<title>Mario course archive v0.14.1 Experimental</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -57,7 +57,7 @@ article[data-difficulty].selected{border-top-color:var(--difficulty-color,#29283
 .rec-track{height:8px;background:#e5dfd0}.rec-track span{background:var(--score-color,#c43c32)}
 .library-section{margin:14px 0;padding:12px;border:2px solid #292831;border-radius:12px;background:#fff3c3}.library-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.library-heading button{padding:6px 10px}.librarybar button[aria-expanded=true]{background:#ffd426}#libraryMore{width:100%;margin-top:8px}#libraryResults article{margin-top:10px}
 </style>
-<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.14 Experimental</span></h1></div></div></header>
+<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.14.1 Experimental</span></h1></div></div></header>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
 <details class="archive-info"><summary>About the archive &amp; search limitations</summary><small>February 2022 snapshot. Searches rank randomized samples, not the entire archive. Standard and Quick randomly sample archive regions regardless of cache status, reusing saved metadata when available. Enable cached-only search to search saved metadata without archive requests. Standard: at most 50 batches, 50,000 sampled courses or about 128 MiB; metadata may be fetched in larger blocks for reuse; in-flight requests may exceed this threshold. Quick: one batch. Random: one block, filters ignored. Browse: sequential rows in the first archive shard, up to 1,000 per request. Rare searches may return fewer matches. Recommended is a historical metadata estimate, not a gameplay rating or percentile. It combines smoothed like-to-play engagement (55%), approval among likes and boos (30%), and logarithmic popularity (15%). Engagement uses a nonlinear scale to better distinguish well-received courses. Score colours: red 0–&lt;20, yellow 20–&lt;40, green 40–&lt;60, blue 60–&lt;80, purple 80–100. Scores are recalculated from existing metadata.</small></details>
 <details class="archive-info"><summary>Metadata cache &amp; network statistics</summary><p id="cacheInfo" class="small">Checking local cache…</p><p id="netInfo" class="small">No searches yet.</p><button id="clearMetadata">Clear metadata cache</button><small>Stored on this device only. Clearing does not affect your bookmarks or history.</small></details><details open class="searchpanel"><summary>Discover courses</summary>
@@ -350,19 +350,65 @@ function parsePreview(body,sub){
  for(let i=0;i<n;i++){const p=b+0x48+i*32;objects.push({x:v.getInt32(p,true)/160-left,y:v.getInt32(p+4,true)/160-bottom,w:Math.max(1,v.getUint8(p+10)),h:Math.max(1,v.getUint8(p+11)),id:v.getUint16(p+24,true)});}
  return {w,h,tiles,objects};
 }
+const previewCategories=[
+ {key:'goal',label:'Goals / warps',fill:'#8a4bff',stroke:'#4f239e'},
+ {key:'collectible',label:'Collectibles / powerups',fill:'#ffd54a',stroke:'#9b7400'},
+ {key:'platform',label:'Platforms / movers',fill:'#2ca6a4',stroke:'#106462'},
+ {key:'gizmo',label:'Blocks / gizmos',fill:'#ff9a3c',stroke:'#a6520b'},
+ {key:'hazard',label:'Enemies / hazards',fill:'#e34a44',stroke:'#8f221d'},
+ {key:'unknown',label:'Other / unknown',fill:'#236d96',stroke:'#16445f'}
+];
+const previewCategoryMap=new Map(previewCategories.map(x=>[x.key,x]));
+function classifyPreviewObject(id){
+ if([4,5,6,7,15].includes(id))return 'goal';
+ if([0].includes(id))return 'collectible';
+ if([8,9,10,11,12,13].includes(id))return 'platform';
+ if([14,33,34,35,36,37,38,39,40,43,44,45,46,47,48].includes(id))return 'gizmo';
+ if([41,42].includes(id)|| (id>=49 && id<200))return 'hazard';
+ return 'unknown';
+}
+function previewLegend(counts){
+ const wrap=document.createElement('div');
+ wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px;font-size:.82rem;';
+ for(const cat of previewCategories){
+   const pill=document.createElement('span');
+   pill.style.cssText=`display:inline-flex;align-items:center;gap:6px;background:#fffdf5;border:1px solid #c8b98c;border-radius:999px;padding:4px 8px;`;
+   const swatch=document.createElement('span');
+   swatch.style.cssText=`width:12px;height:12px;border-radius:3px;background:${cat.fill};border:1px solid ${cat.stroke};display:inline-block;flex:none;`;
+   const value=counts?.[cat.key]||0;
+   pill.append(swatch,document.createTextNode(`${cat.label}${value?` (${value})`:''}`));
+   wrap.append(pill);
+ }
+ return wrap;
+}
+function countPreviewCategories(map){
+ const counts=Object.fromEntries(previewCategories.map(x=>[x.key,0]));
+ for(const o of map.objects)counts[classifyPreviewObject(o.id)]++;
+ return counts;
+}
 function drawPreview(canvas,map,scale){
  canvas.width=map.w*scale;canvas.height=map.h*scale;const c=canvas.getContext('2d');if(!c)throw Error('Canvas unavailable');
  c.fillStyle='#dcecf4';c.fillRect(0,0,canvas.width,canvas.height);c.strokeStyle='#c3d7df';c.lineWidth=0.5;
  for(let x=0;x<=map.w;x+=5){c.beginPath();c.moveTo(x*scale,0);c.lineTo(x*scale,canvas.height);c.stroke();}
  for(let y=0;y<=map.h;y+=5){c.beginPath();c.moveTo(0,y*scale);c.lineTo(canvas.width,y*scale);c.stroke();}
  c.fillStyle='#705139';for(const t of map.tiles)c.fillRect(t.x*scale,(map.h-t.y-1)*scale,scale,scale);
- for(const o of map.objects){const x=(o.x-o.w/2)*scale,y=(map.h-o.y-o.h/2)*scale;c.fillStyle='#236d96';c.globalAlpha=.75;c.fillRect(x,y,o.w*scale,o.h*scale);c.globalAlpha=1;c.strokeStyle='#16445f';c.strokeRect(x,y,o.w*scale,o.h*scale);if(scale>=16){c.fillStyle='white';c.font='9px sans-serif';c.fillText(String(o.id),x+1,y+10);}}
+ for(const o of map.objects){
+   const x=(o.x-o.w/2)*scale,y=(map.h-o.y-o.h/2)*scale,cat=previewCategoryMap.get(classifyPreviewObject(o.id))||previewCategoryMap.get('unknown');
+   c.fillStyle=cat.fill;c.globalAlpha=.78;c.fillRect(x,y,o.w*scale,o.h*scale);c.globalAlpha=1;c.strokeStyle=cat.stroke;c.lineWidth=1;c.strokeRect(x,y,o.w*scale,o.h*scale);
+   if(scale>=16){c.fillStyle='white';c.font='9px sans-serif';c.fillText(String(o.id),x+1,y+10);}
+ }
 }
 function previewUI(body,panel){
  const maps=[parsePreview(body,false)];let subError='';try{maps.push(parsePreview(body,true));}catch(e){maps.push(null);subError=String(e);}
  const controls=document.createElement('div');controls.className='actions';const area=document.createElement('select');area.setAttribute('aria-label','Course area');for(const [i,label] of ['Overworld','Subworld'].entries()){const o=new Option(label,String(i));o.disabled=!maps[i];area.add(o);}const zoom=document.createElement('select');zoom.setAttribute('aria-label','Map zoom');for(const z of [4,8,12,16,24])zoom.add(new Option(z+' px/tile',String(z)));zoom.value='12';controls.append(area,zoom);
- const note=document.createElement('small'),scroll=document.createElement('div'),canvas=document.createElement('canvas');scroll.style.cssText='overflow:auto;max-height:60vh;border:1px solid #9a8a70;background:#dcecf4;';canvas.style.cssText='display:block;max-width:none;';canvas.setAttribute('aria-label','Schematic course layout');scroll.append(canvas);panel.replaceChildren(controls,note,scroll);
- function paint(){const map=maps[Number(area.value)];note.textContent=`Schematic • ${map.w} × ${map.h} tiles • ${map.objects.length} objects • Brown: terrain; blue: object bounds (IDs at high zoom). Not game artwork.`+(subError?' Subworld unavailable.':'');drawPreview(canvas,map,Number(zoom.value));}area.onchange=zoom.onchange=paint;paint();
+ const note=document.createElement('small'),legendHost=document.createElement('div'),scroll=document.createElement('div'),canvas=document.createElement('canvas');scroll.style.cssText='overflow:auto;max-height:60vh;border:1px solid #9a8a70;background:#dcecf4;';canvas.style.cssText='display:block;max-width:none;';canvas.setAttribute('aria-label','Schematic course layout');scroll.append(canvas);panel.replaceChildren(controls,note,legendHost,scroll);
+ function paint(){
+   const map=maps[Number(area.value)],counts=countPreviewCategories(map);
+   note.textContent=`Schematic • ${map.w} × ${map.h} tiles • ${map.objects.length} objects • Brown: terrain. Coloured boxes are rough object categories, not original sprites.`+(subError?' Subworld unavailable.':'');
+   legendHost.replaceChildren(previewLegend(counts));
+   drawPreview(canvas,map,Number(zoom.value));
+ }
+ area.onchange=zoom.onchange=paint;paint();
 }
 
 function renderRows(rows,startIndex,target=results){
