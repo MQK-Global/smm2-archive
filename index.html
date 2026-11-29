@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.13.6</title>
+<title>Mario course archive v0.14 Experimental</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -57,7 +57,7 @@ article[data-difficulty].selected{border-top-color:var(--difficulty-color,#29283
 .rec-track{height:8px;background:#e5dfd0}.rec-track span{background:var(--score-color,#c43c32)}
 .library-section{margin:14px 0;padding:12px;border:2px solid #292831;border-radius:12px;background:#fff3c3}.library-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.library-heading button{padding:6px 10px}.librarybar button[aria-expanded=true]{background:#ffd426}#libraryMore{width:100%;margin-top:8px}#libraryResults article{margin-top:10px}
 </style>
-<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.13.6</span></h1></div></div></header>
+<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.14 Experimental</span></h1></div></div></header>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
 <details class="archive-info"><summary>About the archive &amp; search limitations</summary><small>February 2022 snapshot. Searches rank randomized samples, not the entire archive. Standard and Quick randomly sample archive regions regardless of cache status, reusing saved metadata when available. Enable cached-only search to search saved metadata without archive requests. Standard: at most 50 batches, 50,000 sampled courses or about 128 MiB; metadata may be fetched in larger blocks for reuse; in-flight requests may exceed this threshold. Quick: one batch. Random: one block, filters ignored. Browse: sequential rows in the first archive shard, up to 1,000 per request. Rare searches may return fewer matches. Recommended is a historical metadata estimate, not a gameplay rating or percentile. It combines smoothed like-to-play engagement (55%), approval among likes and boos (30%), and logarithmic popularity (15%). Engagement uses a nonlinear scale to better distinguish well-received courses. Score colours: red 0–&lt;20, yellow 20–&lt;40, green 40–&lt;60, blue 60–&lt;80, purple 80–100. Scores are recalculated from existing metadata.</small></details>
 <details class="archive-info"><summary>Metadata cache &amp; network statistics</summary><p id="cacheInfo" class="small">Checking local cache…</p><p id="netInfo" class="small">No searches yet.</p><button id="clearMetadata">Clear metadata cache</button><small>Stored on this device only. Clearing does not affect your bookmarks or history.</small></details><details open class="searchpanel"><summary>Discover courses</summary>
@@ -139,7 +139,7 @@ function slotValue(){const v=$('slot').value; const n=Number(v); if(v===''||!Num
 function slotText(n){return String(n).padStart(3,'0')}
 function updateSlot(){try{$('slotName').textContent='course_data_'+slotText(slotValue())+'.bcd'}catch{$('slotName').textContent='Choose 000–179'}}
 $('slot').oninput=()=>{updateSlot();invalidateBatch();refreshBatch();};updateSlot();
-function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#randomDirect,#randomCount,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#query,#searchMode,#targetCount,#showBookmarks,#showHistory,#libraryMore,.searchpanel input,.searchpanel select,.searchpanel button:not(#stopSearch),.bookmark,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;$('clearMetadata').disabled=on;refreshBatch();}
+function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#randomDirect,#randomCount,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#query,#searchMode,#targetCount,#showBookmarks,#showHistory,#libraryMore,.searchpanel input,.searchpanel select,.searchpanel button:not(#stopSearch),.bookmark,#resultSort,.export,.preview-button,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;$('clearMetadata').disabled=on;refreshBatch();}
 function setAppStatus(msg){appStatus.textContent=msg}
 function showProgress(el,value,max=1){el.hidden=false;el.max=max;if(value===null)el.removeAttribute('value');else el.value=value;}
 function hideProgress(el){el.hidden=true;el.removeAttribute('value');}
@@ -330,6 +330,41 @@ async function makeZip(entries,onProgress){const parts=[],central=[];let offset=
 $('batchClear').onclick=()=>{selected.clear();invalidateBatch();refreshBatch();};
 $('batchPrepare').onclick=async()=>{if(busy)return;const status=$('batchStatus');try{const start=slotValue(),rows=[...selected.values()];if(!rows.length||start+rows.length>180)throw Error('Selection exceeds remaining slots');invalidateBatch();lock(true);const meter=$('batchProgress');showProgress(meter,0,rows.length);const entries=[];for(let i=0;i<rows.length;i++){const row=rows[i],name='course_data_'+slotText(start+i)+'.bcd';status.textContent=`Preparing ${i+1}/${rows.length}: ${row.name} → ${name}`;const progress={set textContent(msg){status.textContent=`${i+1}/${rows.length} • ${row.name}: ${msg}`;}};activeStatus=progress;entries.push({name,data:await getPacked(row,progress)});showProgress(meter,i+1,rows.length);status.textContent=`Prepared ${i+1}/${rows.length} courses`;await yieldPaint();}status.textContent='Building ZIP…';showProgress(meter,0,entries.length);await yieldPaint();const blob=await makeZip(entries,(done,total)=>{showProgress(meter,done,total);status.textContent=`Building ZIP: ${done}/${total} files bundled`;});const name=`courses_${slotText(start)}-${slotText(start+rows.length-1)}.zip`;downloadBlob(blob,name,'Save '+name,$('batchLinks')).addEventListener('click',()=>recordDownloads(rows));status.textContent=`ZIP ready: ${rows.length} courses, ${(blob.size/1048576).toFixed(1)} MiB. Tap Save ZIP link.`;}catch(e){status.textContent='Batch failed: '+e+' — selection retained; retry.';}finally{activeStatus=null;hideProgress($('batchProgress'));lock(false);}};
 
+// Experimental schematic renderer: no external assets or runtime dependencies.
+async function unpackPreview(out){
+ const iv=out.slice(0x5bfd0,0x5bfe0), seed=out.slice(0x5bfe0,0x5bff0), s=Array.from(new Uint32Array(seed.buffer));
+ function rng(){let t=s[0]^(s[0]<<11);t^=t>>>8;t^=s[3]^(s[3]>>>19);s.shift();s.push(t>>>0);return t>>>0;}
+ const a=new Uint8Array(16);for(let i=0;i<16;i+=4)for(let j=3;j>=0;j--){const x=table[rng()>>>26];a[i+j]=(x>>>(8*(rng()>>>30)))&255;}
+ const k=await crypto.subtle.importKey('raw',a,'AES-CBC',false,['encrypt','decrypt']);
+ const c=out.slice(16,0x5bfd0), padded=new Uint8Array(c.length+16);padded.set(c);
+ padded.set(new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:c.slice(-16)},k,new Uint8Array(0))),c.length);
+ const body=new Uint8Array(await crypto.subtle.decrypt({name:'AES-CBC',iv},k,padded));
+ if(body.length!==0x5bfc0||crc(body)!==new DataView(out.buffer,out.byteOffset,out.byteLength).getUint32(8,true))throw Error('Preview integrity check failed');return body;
+}
+function parsePreview(body,sub){
+ const v=new DataView(body.buffer,body.byteOffset,body.byteLength),b=sub?0x2e0e0:0x200;
+ const u=o=>v.getUint32(b+o,true), left=u(16)/16,bottom=u(20)/16,w=(u(8)-u(16))/16,h=(u(12)-u(20))/16,n=u(28),g=u(60);
+ if(sub&&(!w||!h))return null;
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>256||h>256||n>2600||g>4000)throw Error('Unsupported area geometry or counts');
+ const tiles=[],objects=[];for(let i=0;i<g;i++){const p=b+0x247a4+i*4;tiles.push({x:v.getUint8(p)-left,y:v.getUint8(p+1)-bottom});}
+ for(let i=0;i<n;i++){const p=b+0x48+i*32;objects.push({x:v.getInt32(p,true)/160-left,y:v.getInt32(p+4,true)/160-bottom,w:Math.max(1,v.getUint8(p+10)),h:Math.max(1,v.getUint8(p+11)),id:v.getUint16(p+24,true)});}
+ return {w,h,tiles,objects};
+}
+function drawPreview(canvas,map,scale){
+ canvas.width=map.w*scale;canvas.height=map.h*scale;const c=canvas.getContext('2d');if(!c)throw Error('Canvas unavailable');
+ c.fillStyle='#dcecf4';c.fillRect(0,0,canvas.width,canvas.height);c.strokeStyle='#c3d7df';c.lineWidth=0.5;
+ for(let x=0;x<=map.w;x+=5){c.beginPath();c.moveTo(x*scale,0);c.lineTo(x*scale,canvas.height);c.stroke();}
+ for(let y=0;y<=map.h;y+=5){c.beginPath();c.moveTo(0,y*scale);c.lineTo(canvas.width,y*scale);c.stroke();}
+ c.fillStyle='#705139';for(const t of map.tiles)c.fillRect(t.x*scale,(map.h-t.y-1)*scale,scale,scale);
+ for(const o of map.objects){const x=(o.x-o.w/2)*scale,y=(map.h-o.y-o.h/2)*scale;c.fillStyle='#236d96';c.globalAlpha=.75;c.fillRect(x,y,o.w*scale,o.h*scale);c.globalAlpha=1;c.strokeStyle='#16445f';c.strokeRect(x,y,o.w*scale,o.h*scale);if(scale>=16){c.fillStyle='white';c.font='9px sans-serif';c.fillText(String(o.id),x+1,y+10);}}
+}
+function previewUI(body,panel){
+ const maps=[parsePreview(body,false)];let subError='';try{maps.push(parsePreview(body,true));}catch(e){maps.push(null);subError=String(e);}
+ const controls=document.createElement('div');controls.className='actions';const area=document.createElement('select');area.setAttribute('aria-label','Course area');for(const [i,label] of ['Overworld','Subworld'].entries()){const o=new Option(label,String(i));o.disabled=!maps[i];area.add(o);}const zoom=document.createElement('select');zoom.setAttribute('aria-label','Map zoom');for(const z of [4,8,12,16,24])zoom.add(new Option(z+' px/tile',String(z)));zoom.value='12';controls.append(area,zoom);
+ const note=document.createElement('small'),scroll=document.createElement('div'),canvas=document.createElement('canvas');scroll.style.cssText='overflow:auto;max-height:60vh;border:1px solid #9a8a70;background:#dcecf4;';canvas.style.cssText='display:block;max-width:none;';canvas.setAttribute('aria-label','Schematic course layout');scroll.append(canvas);panel.replaceChildren(controls,note,scroll);
+ function paint(){const map=maps[Number(area.value)];note.textContent=`Schematic • ${map.w} × ${map.h} tiles • ${map.objects.length} objects • Brown: terrain; blue: object bounds (IDs at high zoom). Not game artwork.`+(subError?' Subworld unavailable.':'');drawPreview(canvas,map,Number(zoom.value));}area.onchange=zoom.onchange=paint;paint();
+}
+
 function renderRows(rows,startIndex,target=results){
   removeLinks(target,"a.save");target.replaceChildren();
   rows.forEach((row,i)=>{
@@ -382,10 +417,13 @@ function renderRows(rows,startIndex,target=results){
       }finally{ activeStatus=null;hideProgress(meter);lock(false); }
     };
 
-    actions.append(exportBtn);details.append(metaBtn);
+    const previewBtn=document.createElement('button');previewBtn.className='preview-button';previewBtn.textContent='Preview course (experimental)';previewBtn.disabled=busy;
+    const previewPanel=document.createElement('div');previewPanel.hidden=true;let previewReady=false;
+    previewBtn.onclick=async()=>{if(busy)return;if(!previewPanel.hidden){previewPanel.hidden=true;previewBtn.textContent='Preview course (experimental)';return;}previewPanel.hidden=false;previewBtn.textContent='Close preview';if(previewReady)return;lock(true);activeStatus=status;showProgress(meter,null);status.className='status small';status.textContent='Preparing binary for preview…';const before=transferred;try{const out=await getPacked(row,status);status.textContent='Decoding course map…';await yieldPaint();previewUI(await unpackPreview(out),previewPanel);previewReady=true;status.textContent=`Preview ready • ${((transferred-before)/1048576).toFixed(2)} MiB archive transfer. Prepared course cached.`;}catch(e){previewPanel.textContent='Preview failed: '+String(e);status.textContent='Close and reopen to retry.';}finally{activeStatus=null;hideProgress(meter);lock(false);}};
+    actions.append(exportBtn,previewBtn);details.append(metaBtn);
     let expanded=false, loading=false;
     details.addEventListener('toggle',async()=>{if(!details.open||expanded||loading)return;loading=true;details.querySelectorAll('.detail-note').forEach(x=>x.remove());const note=document.createElement('small');note.className='detail-note';note.textContent='Loading details…';details.insertBefore(note,metaBtn);const detailMeter=document.createElement('progress');detailMeter.className='task-progress';detailMeter.setAttribute('aria-label','Loading metadata');details.insertBefore(detailMeter,metaBtn);showProgress(detailMeter,null);try{const full=await fullRow(row);desc.textContent=full.description||'—';details.insertBefore(makeMeta(full),metaBtn);expanded=true;}catch(e){note.textContent=String(e)+' — close and reopen to retry.';return;}finally{loading=false;detailMeter.remove();if(expanded)note.remove();}});
-    const rec=document.createElement('div');rec.className='rec-score';const rh=document.createElement('div');rh.className='rec-head';const rl=document.createElement('span'),rv=document.createElement('strong');rl.textContent='◆ Recommended';const score=Number(recommendation(row).toFixed(1));rv.textContent=score.toFixed(1)+' / 100';rh.append(rl,rv);const rt=document.createElement('div');rt.className='rec-track';const rf=document.createElement('span');rf.style.width=score+'%';rf.style.setProperty('--score-color',recommendationColor(score));rt.append(rf);rec.append(rh,rt);rec.title='Metadata-based estimate, not a gameplay rating';const top=document.createElement('div');top.className='card-top';top.append(pick,mark);a.append(top,title);if(row.description)a.append(desc);a.append(brief,rec,details,actions,status,meter);
+    const rec=document.createElement('div');rec.className='rec-score';const rh=document.createElement('div');rh.className='rec-head';const rl=document.createElement('span'),rv=document.createElement('strong');rl.textContent='◆ Recommended';const score=Number(recommendation(row).toFixed(1));rv.textContent=score.toFixed(1)+' / 100';rh.append(rl,rv);const rt=document.createElement('div');rt.className='rec-track';const rf=document.createElement('span');rf.style.width=score+'%';rf.style.setProperty('--score-color',recommendationColor(score));rt.append(rf);rec.append(rh,rt);rec.title='Metadata-based estimate, not a gameplay rating';const top=document.createElement('div');top.className='card-top';top.append(pick,mark);a.append(top,title);if(row.description)a.append(desc);a.append(brief,rec,details,actions,status,meter,previewPanel);
     target.append(a);
   });
   refreshBatch();
