@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mario course archive v0.11.2</title>
+<title>Mario course archive v0.12.1</title>
 <style>
   :root{--bg:#fff9e7;--card:#fff;--text:#242424;--muted:#666;--accent:#ffd34e;--border:#d7c78f;--ok:#206b2d;--err:#9b2020}
   body{font:17px system-ui;background:var(--bg);color:var(--text);max-width:760px;margin:auto;padding:20px}
@@ -43,26 +43,30 @@
 
 .librarybar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.librarybar button{flex:1;font-size:.85rem;padding:9px}.searchfield{flex-basis:100%}.controls .searchfield input{width:100%}.absolute{flex-basis:100%;display:flex;align-items:center;gap:8px}.absolute input{width:22px;height:22px;accent-color:#289449}.bookmark{font-size:.8rem;padding:7px 10px;margin-bottom:10px;background:#fffdf5}.bookmark[aria-pressed=true]{background:#ffd426}.targetfield input{width:100px}#stopSearch{background:#fffdf5}#stopSearch[hidden]{display:none}
 .sync-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sync-setup input{display:block;width:100%;margin-top:4px}.sync-help{font-size:.85rem}.sync-help li{margin:5px 0}.sync-help a{color:#14589c}.sync-help small{display:block;color:#555}@media(max-width:350px){.sync-setup{grid-template-columns:1fr}}
+.modefield{flex-basis:100%}.modefield select{max-width:100%}.search-limits{flex-basis:100%;font-size:.78rem;color:#555;background:#fff6d6;border:1px dashed #c8b98c;border-radius:8px;padding:9px 10px}.search-limits{margin:0;padding:5px 9px;background:transparent;border:0}.search-limits summary{font-size:.8rem;color:#555}.search-limits[open] #searchLimits{padding:7px 0 3px}.targetfield[hidden],#sampleField[hidden]{display:none}
+.random-direct{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:10px;border-top:1px dashed #c8b98c;padding-top:10px}.random-direct select,.random-direct button{width:100%;box-sizing:border-box}.random-direct button{min-height:44px}
+
+[hidden]{display:none!important}.searchpanel label{display:block}.searchpanel label>input:not([type=range]),.searchpanel label>select{display:block;width:100%;margin-top:4px}.searchpanel #query{width:100%}.mode-tabs,.count-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0}.mode-tabs,.count-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.mode-tabs button{font-size:clamp(11px,3vw,15px);white-space:normal}.searchpanel #load{width:100%;margin-top:12px;background:#e94336;color:white}.mode-tabs button,.count-tabs button{font-size:clamp(12px,3.4vw,16px);padding:10px 3px;min-height:44px;background:#fff3c3}.mode-tabs button[aria-pressed=true]{background:#e94336;color:white}.count-tabs button[aria-pressed=true]{background:#ffd426}.filtergrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.searchpanel #discover,.searchpanel #randomDirect{width:100%;margin-top:12px;background:#e94336;color:white}.archive-info{box-shadow:none!important;padding:8px 12px!important}.archive-info small{display:block;margin-top:8px}.rangebox{padding:10px 0}.rangeheading,.rangevalues{display:flex;align-items:center;justify-content:space-between;gap:8px}.rangeheading strong{font-size:.9rem}.range-reset{font-size:.75rem;padding:4px 8px;box-shadow:none;background:transparent;border:0;text-decoration:underline}.rangevalues{justify-content:flex-start}.rangevalues input{width:80px;padding:7px;text-align:center}.dualtrack{position:relative;height:44px;margin:4px 13px;touch-action:pan-y}.dualtrack:before,.trackfill{position:absolute;top:18px;height:8px;border-radius:8px;left:0;right:0;background:#e3dfd1}.trackfill{background:#e9b518;right:auto}.dualtrack input[type=range]{position:absolute;appearance:none;-webkit-appearance:none;pointer-events:none;background:transparent;border:0;padding:0;margin:0;left:-13px;top:0;width:calc(100% + 26px);max-width:none;height:44px;outline-offset:0}.dualtrack input[type=range]::-webkit-slider-runnable-track{background:transparent;height:26px}.dualtrack input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;border:2px solid #292831;border-radius:50%;background:#ffd426;cursor:grab}.dualtrack input[type=range]::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border:2px solid #292831;border-radius:50%;background:#ffd426}.dualtrack input[type=range]:focus{z-index:3}.rec-score{display:block;padding:8px 10px;margin-top:10px}.rec-head{display:flex;justify-content:space-between;gap:8px}.rec-track{height:6px;background:#e4d6a3;border-radius:8px;margin-top:5px;overflow:hidden}.rec-track span{display:block;height:100%;background:#b88616}.course-title{margin-top:6px}article .desc{font-size:.9rem;margin-top:6px}#more{width:100%;margin-top:8px}#more:disabled{display:none}#advancedFilters{border-top:1px dashed #c8b98c;padding-top:8px}.searchpanel #targetLabel input{width:100px}.searchpanel #sampleField select{width:auto}.searchpanel #randomPanel small{display:block;margin-top:8px}.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.card-top .pick,.card-top .bookmark{margin:0}.card-top .bookmark{box-shadow:none}.resultbar small{display:none}
 </style>
-<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.11.2</span></h1></div></div></header>
+<header class="hero"><div class="brick-strip" aria-hidden="true"></div><div class="hero-content"><span class="question-block" aria-hidden="true">?</span><div><div class="eyebrow">COURSE DISCOVERY • ARCHIVE EDITION</div><h1>Mario Course Archive <span class="version">v0.12.1</span></h1></div></div></header>
 <p class="top">Experimental archive browser for the Hugging Face Super Mario Maker 2 snapshot. Exports <code>.bcd</code>, supports numbered exports and expandable metadata.</p>
-<div class="controls browse-controls">
-  <label>Row offset within first shard<br><input id="offset" type="number" min="0" max="100000" value="0"></label>
-  <button id="load">Browse 10 courses</button>
-  <button id="random">Random page</button>
-</div>
-<details open><summary>Discover and rank courses</summary>
-<div class="controls"><label class="searchfield">Fuzzy title / description search (日本語 OK)<br><input id="query" type="search" placeholder="e.g. Yoshi, ヨッシー, 城" autocomplete="off"></label><label>Sort by<br><select id="sort"><option value="recommended" selected>Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label>
-<label>Difficulty<br><select id="difficulty"><option value="">Any</option><option value="0">Easy</option><option value="1">Normal</option><option value="2">Expert</option><option value="3">Super Expert</option></select></label>
-<label>Style<br><select id="style"><option value="">Any</option><option value="0">SMB</option><option value="1">SMB3</option><option value="2">SMW</option><option value="3">NSMBU</option><option value="4">3D World</option></select></label>
-<label>Minimum plays<br><input id="minplays" type="number" min="0" value="20"></label>
-<label>Minimum clear %<br><input id="minclear" type="number" min="0" max="100" value="0"></label>
-<label>Sample size<br><select id="sample"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label>
-<label class="absolute"><input id="absolute" type="checkbox"> Absolute result count (repeat sampling)</label><label class="targetfield" id="targetLabel" hidden>Target matches<br><input id="targetCount" type="number" min="1" max="1000" value="20"></label><button id="stopSearch" hidden>Stop search</button><button id="discover">Discover courses</button><button id="more" disabled>More results</button></div><small>Random blocks across available shards, not a global ranking. Metadata only; course data is fetched on demand.</small></details>
+<details class="archive-info"><summary>About the archive &amp; search limitations</summary><small>February 2022 snapshot. Searches rank randomized samples, not the entire archive. Standard: at most 50 batches, 50,000 sampled courses or about 128 MiB; in-flight requests may exceed this threshold. Quick: one batch. Random: one block, filters ignored. Browse: sequential rows in the first archive shard, up to 1,000 per request. Rare searches may return fewer matches. Recommended is a historical metadata estimate, not a gameplay rating.</small></details>
+<details open class="searchpanel"><summary>Discover courses</summary>
+<div class="mode-tabs" role="group" aria-label="Search mode"><button data-mode="standard" aria-pressed="true">Standard</button><button data-mode="quick" aria-pressed="false">Quick Search</button><button data-mode="random" aria-pressed="false">Random</button><button data-mode="browse" aria-pressed="false">Browse</button></div>
+<select id="searchMode" hidden aria-label="Search mode"><option value="standard">Standard</option><option value="quick">Quick</option><option value="random">Random</option><option value="browse">Browse</option></select>
+<div id="filterPanel"><label class="searchfield">Title / description (日本語 OK)<input id="query" type="search" placeholder="Yoshi, ヨッシー, 城" autocomplete="off"></label>
+<div class="filtergrid"><label>Difficulty<select id="difficulty"><option value="">Any</option><option value="0">Easy</option><option value="1">Normal</option><option value="2">Expert</option><option value="3">Super Expert</option></select></label><label>Game style<select id="style"><option value="">Any</option><option value="0">SMB</option><option value="1">SMB3</option><option value="2">SMW</option><option value="3">NSMBU</option><option value="4">3D World</option></select></label></div>
+<div class="rangebox" data-range="rec"><div class="rangeheading"><strong>★ Recommended score</strong><button type="button" class="range-reset">Reset</button></div><div class="dualtrack"><div class="trackfill"></div><input type="range" class="low" min="0" max="100" step="0.1" value="0" aria-label="Minimum ★ Recommended score"><input type="range" class="high" min="0" max="100" step="0.1" value="100" aria-label="Maximum ★ Recommended score"></div><div class="rangevalues"><input type="number" id="recMin" min="0" max="100" step="0.1" value="0" aria-label="Minimum ★ Recommended score"><span>–</span><input type="number" id="recMax" min="0" max="100" step="0.1" value="100" aria-label="Maximum ★ Recommended score"></div></div>
+<details id="advancedFilters"><summary>Advanced filters</summary><div class="filtergrid"><label>Course theme<select id="theme"><option value="">Any</option><option value="0">Ground</option><option value="1">Underground</option><option value="2">Castle</option><option value="3">Airship</option><option value="4">Underwater</option><option value="5">Ghost House</option><option value="6">Snow</option><option value="7">Desert</option><option value="8">Sky</option><option value="9">Forest</option></select></label><label>Course tag<select id="tag"><option value="">Any</option><option value="0">None</option><option value="1">Standard</option><option value="2">Puzzle solving</option><option value="3">Speedrun</option><option value="4">Autoscroll</option><option value="5">Auto Mario</option><option value="6">Short and sweet</option><option value="7">Multiplayer versus</option><option value="8">Themed</option><option value="9">Music</option><option value="10">Art</option><option value="11">Technical</option><option value="12">Shooter</option><option value="13">Boss battle</option><option value="14">Single player</option><option value="15">Link</option></select></label><label>Minimum plays<input id="minplays" type="number" min="0" step="1" value="20"></label><label>Minimum likes<input id="minlikes" type="number" min="0" step="1" value="0"></label><label>Autoscroll<select id="scrollFilter"><option value="">Any</option><option value="yes">Enabled</option><option value="no">Disabled</option></select></label><label>Clear condition<select id="conditionFilter"><option value="">Any</option><option value="yes">Required</option><option value="no">None</option></select></label></div>
+<div class="rangebox" data-range="clear"><div class="rangeheading"><strong>Clear rate (%)</strong><button type="button" class="range-reset">Reset</button></div><div class="dualtrack"><div class="trackfill"></div><input type="range" class="low" min="0" max="100" step="0.1" value="0" aria-label="Minimum Clear rate (%)"><input type="range" class="high" min="0" max="100" step="0.1" value="100" aria-label="Maximum Clear rate (%)"></div><div class="rangevalues"><input type="number" id="clearMin" min="0" max="100" step="0.1" value="0" aria-label="Minimum Clear rate (%)"><span>–</span><input type="number" id="clearMax" min="0" max="100" step="0.1" value="100" aria-label="Maximum Clear rate (%)"></div></div><div class="rangebox" data-range="timer"><div class="rangeheading"><strong>Time limit (sec)</strong><button type="button" class="range-reset">Reset</button></div><div class="dualtrack"><div class="trackfill"></div><input type="range" class="low" min="10" max="500" step="1" value="10" aria-label="Minimum Time limit (sec)"><input type="range" class="high" min="10" max="500" step="1" value="500" aria-label="Maximum Time limit (sec)"></div><div class="rangevalues"><input type="number" id="timerMin" min="10" max="500" step="1" value="10" aria-label="Minimum Time limit (sec)"><span>–</span><input type="number" id="timerMax" min="10" max="500" step="1" value="500" aria-label="Maximum Time limit (sec)"></div></div><button id="resetFilters" type="button">Reset filters</button></details>
+<label id="targetLabel">Target matches (1–1,000)<input id="targetCount" type="number" min="1" max="1000" step="1" value="20"></label><label id="sampleField" hidden>Sample size<select id="sample"><option value="100">100</option><option value="1000" selected>1,000</option><option value="10000">10,000</option></select></label>
+<button id="discover">Discover courses</button><button id="stopSearch" hidden>Stop search</button></div>
+<div id="randomPanel" hidden><label>Number of courses<select id="randomCount" hidden><option>1</option><option>5</option><option selected>10</option><option>20</option></select></label><div class="count-tabs" role="group" aria-label="Random course count"><button data-count="1" aria-pressed="false">1</button><button data-count="5" aria-pressed="false">5</button><button data-count="10" aria-pressed="true">10</button><button data-count="20" aria-pressed="false">20</button></div><button id="randomDirect">Random courses</button><small>Random block from one archive shard. Filters ignored.</small></div>
+<div id="browsePanel" hidden><div class="filtergrid"><label>Offset (first shard)<input id="offset" type="number" min="0" step="1" value="0"></label><label>Block size (1–1,000)<input id="browseSize" type="number" min="1" max="1000" step="1" value="20"></label></div><button id="load">Browse courses</button></div></details>
 <div class="librarybar"><button id="showBookmarks">★ Bookmarks (0)</button><button id="showHistory">Recent downloads (0)</button></div><details id="syncPanel"><summary>GitHub library sync</summary><div class="sync-setup"><label>Repository owner<input id="syncOwner" type="text" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label><label>Private repository<input id="syncRepo" type="text" placeholder="smm2-library" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div><details class="sync-help"><summary>First-time setup</summary><ol><li><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">Create a private repository</a> and initialize it with a README.</li><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Generate a fine-grained access token</a>. Select only that repository and grant Contents: Read and write. Leave other optional permissions disabled.</li><li>Enter the owner, repository name and token here. Connect &amp; sync creates library.json automatically.</li></ol><small>Use a dedicated private repository. Never share your token. Connecting merges this device's library with the selected repository.</small></details><label>Fine-grained token <input id="syncToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box"></label><div class="librarybar"><button id="syncConnect">Connect &amp; sync</button><button id="syncNow" disabled>Sync now</button><button id="syncDisconnect" disabled>Disconnect</button></div><label><input id="syncAuto" type="checkbox" checked> Automatically sync local changes while connected</label><p id="syncStatus" role="status" class="small">Disconnected. Local library remains available.</p></details><div id="appStatus" role="status">Ready. Internet required.</div><progress id="appProgress" class="task-progress" aria-label="Course search progress" hidden></progress>
 <div class="slotbar"><label>File slot (000–179) <input id="slot" type="number" min="0" max="179" step="1" value="0"></label><span id="slotName" class="small"></span><small style="flex-basis:100%;color:#555">180 file numbers; each target slot must already exist in your save.</small><div class="batchbar"><strong id="batchCount">0 selected</strong><button id="batchPrepare" disabled>Prepare ZIP</button><button id="batchClear" disabled>Clear</button><span id="batchRange" class="small"></span><div id="batchStatus" role="status" aria-live="polite"></div><progress id="batchProgress" class="task-progress" aria-label="Batch preparation progress" hidden></progress><div id="batchLinks"></div></div></div>
-<div class="resultbar" id="resultbar" hidden><strong>COURSES</strong><label>Order <select id="resultSort"><option value="archive">Archive order</option><option value="recommended">Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label><small>Recommended balances approval, popularity and statistical confidence. Rankings apply to the current sample only.</small></div>
-<section id="results"></section>
+<div class="resultbar" id="resultbar" hidden><strong>COURSES</strong><label>Order <select id="resultSort"><option value="archive">Archive order</option><option value="recommended" selected>Recommended ★</option><option value="likes">Most liked</option><option value="ratio">Like-to-play ratio</option><option value="plays">Most played</option><option value="easy">Highest clear rate</option><option value="hard">Lowest clear rate</option><option value="new">Newest</option><option value="random">Random</option></select></label><small>Recommended balances approval, popularity and statistical confidence. Rankings apply to the current sample only.</small></div>
+<section id="results"></section><button id="more" disabled>More results</button>
 <script type="module">
 const $=id=>document.getElementById(id);
 const appStatus=$('appStatus');
@@ -70,7 +74,7 @@ const results=$('results');
 const url='https://huggingface.co/datasets/TheGreatRambler/mm2_level/resolve/main/data/train-00000-of-00196-7a2d43e1e8287c30.parquet';
 const styleNames=['SMB','SMB3','SMW','NSMBU','3D World'];
 const difficultyNames=['Easy','Normal','Expert','Super Expert'];
-const themeNames=['Ground','Underground','Underwater','Desert','Snow','Sky','Forest','Ghost House','Airship','Castle'];
+const themeNames=['Ground', 'Underground', 'Castle', 'Airship', 'Underwater', 'Ghost House', 'Snow', 'Desert', 'Sky', 'Forest']; const tagNames=['None', 'Standard', 'Puzzle solving', 'Speedrun', 'Autoscroll', 'Auto Mario', 'Short and sweet', 'Multiplayer versus', 'Themed', 'Music', 'Art', 'Technical', 'Shooter', 'Boss battle', 'Single player', 'Link'];
 let reader, compressors, transferred=0, busy=false, activeStatus=null;
 const selected=new Map();
 const storageKey='mm2-archive-library-v1';
@@ -105,7 +109,11 @@ async function syncLibrary(){if(!token)return;if(syncRunning){syncAgain=true;ret
 $('syncConnect').onclick=()=>{const t=$('syncToken').value.trim(),owner=$('syncOwner').value.trim(),repo=$('syncRepo').value.trim();if(!t){syncStatus('Enter your token first.');return;}try{repoURL=repositoryURL(owner,repo);}catch(e){syncStatus(String(e));return;}try{localStorage.setItem(syncConfigKey,JSON.stringify({owner,repo}));}catch{}token=t;$('syncToken').value='';syncGeneration++;syncFields(true);syncLibrary();};
 $('syncNow').onclick=syncLibrary;$('syncDisconnect').onclick=()=>{token='';repoURL='';syncGeneration++;clearTimeout(syncTimer);syncAgain=false;syncFields(false);syncStatus('Disconnected. Local library retained.');};
 
-$('absolute').onchange=()=>{$('targetLabel').hidden=!$('absolute').checked;};$('stopSearch').onclick=()=>{stopRequested=true;$('stopSearch').disabled=true;setAppStatus('Stopping after current requests…');};
+const STANDARD_BATCH_SIZE=1000;
+function updateSearchMode(){const mode=$('searchMode').value;$('filterPanel').hidden=mode==='random'||mode==='browse';$('browsePanel').hidden=mode!=='browse';$('randomPanel').hidden=mode!=='random';$('targetLabel').hidden=mode!=='standard';$('sampleField').hidden=mode!=='quick';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{$('searchMode').value=b.dataset.mode;updateSearchMode();};for(const b of document.querySelectorAll('[data-count]'))b.onclick=()=>{$('randomCount').value=b.dataset.count;document.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));};updateSearchMode();$('stopSearch').onclick=()=>{stopRequested=true;$('stopSearch').disabled=true;setAppStatus('Stopping after current requests…');};
+function bindRange(box){const low=box.querySelector('.low'),high=box.querySelector('.high'),min=$(box.dataset.range+'Min'),max=$(box.dataset.range+'Max'),floor=Number(low.min),ceil=Number(low.max);function update(which,value){let l=Number(low.value),h=Number(high.value);if(!Number.isFinite(value))value=which==='low'?l:h;value=Math.min(ceil,Math.max(floor,value));if(which==='low')l=Math.min(value,h);else h=Math.max(value,l);low.value=l;high.value=h;l=Number(low.value);h=Number(high.value);min.value=l;max.value=h;const fill=box.querySelector('.trackfill');fill.style.left=100*(l-floor)/(ceil-floor)+'%';fill.style.width=100*(h-l)/(ceil-floor)+'%';low.style.zIndex=l===ceil?4:1;high.style.zIndex=h===floor?0:2;}low.oninput=()=>update('low',Number(low.value));high.oninput=()=>update('high',Number(high.value));min.onchange=()=>update('low',min.value===''?floor:Number(min.value));max.onchange=()=>update('high',max.value===''?ceil:Number(max.value));box.querySelector('.range-reset').onclick=()=>{low.value=floor;high.value=ceil;update('low',floor);};update('low',floor);}
+document.querySelectorAll('[data-range]').forEach(bindRange);$('resetFilters').onclick=()=>{for(const id of ['query','difficulty','style','theme','tag','scrollFilter','conditionFilter'])$(id).value='';$('minplays').value=20;$('minlikes').value=0;document.querySelectorAll('.range-reset').forEach(b=>b.click());};
 // Unicode normalization: full-width/half-width, case, katakana to hiragana.
 function normalizeText(s){return String(s??'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[^\p{L}\p{N}\p{M}ー]+/gu,' ').trim();}
 function editDistance(a,b){let older=null,prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++){cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])cur[j]=Math.min(cur[j],older[j-2]+1);}older=prev;prev=cur;}return prev[b.length];}
@@ -117,7 +125,7 @@ function slotValue(){const v=$('slot').value; const n=Number(v); if(v===''||!Num
 function slotText(n){return String(n).padStart(3,'0')}
 function updateSlot(){try{$('slotName').textContent='course_data_'+slotText(slotValue())+'.bcd'}catch{$('slotName').textContent='Choose 000–179'}}
 $('slot').oninput=()=>{updateSlot();invalidateBatch();refreshBatch();};updateSlot();
-function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#query,#absolute,#targetCount,#showBookmarks,#showHistory,.bookmark,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;refreshBatch();}
+function lock(on){busy=on;for(const el of document.querySelectorAll('#load,#random,#randomDirect,#randomCount,#offset,#slot,#discover,#sort,#difficulty,#style,#minplays,#minclear,#sample,#query,#searchMode,#targetCount,#showBookmarks,#showHistory,.searchpanel input,.searchpanel select,.searchpanel button:not(#stopSearch),.bookmark,#resultSort,.export,.pick input'))el.disabled=on;$('more').disabled=on||shown+20>=ranked.length;refreshBatch();}
 function setAppStatus(msg){appStatus.textContent=msg}
 function showProgress(el,value,max=1){el.hidden=false;el.max=max;if(value===null)el.removeAttribute('value');else el.value=value;}
 function hideProgress(el){el.hidden=true;el.removeAttribute('value');}
@@ -200,11 +208,11 @@ function makeMeta(row){
   const style = styleNames[row.gamestyle] ?? `Unknown (${row.gamestyle})`;
   const difficulty = difficultyNames[row.difficulty] ?? `Unknown (${row.difficulty})`;
   const items=[
-    ['Archive data ID', row.data_id],
+    ['Archive data ID', row.data_id], ['Title',row.name],['Description',row.description],['Created (raw)',row.created],['Recommended',recommendation(row).toFixed(1)+'/100'],['Like-to-play ratio',(100*Number(row.likes)/Math.max(1,Number(row.plays))).toFixed(2)+'%'],
     ['Style', style],
     ['Theme', `${theme} (${row.theme})`],
     ['Difficulty', difficulty],
-    ['Tags', `${row.tag1} / ${row.tag2}`],
+    ['Tags', `${tagNames[row.tag1]??row.tag1} (${row.tag1}) / ${tagNames[row.tag2]??row.tag2} (${row.tag2})`],
     ['Uploaded', fmtDate(Number(row.uploaded))],
     ['Timer', `${row.timer} sec`],
     ['Autoscroll', row.autoscroll_speed],
@@ -215,7 +223,7 @@ function makeMeta(row){
     ['Versus / co-op', `${fmtNum(row.versus_matches)} / ${fmtNum(row.coop_matches)}`],
     ['Weekly likes / plays', `${fmtNum(row.weekly_likes)} / ${fmtNum(row.weekly_plays)}`],
     ['World record', wrText(row.world_record)],
-    ['Uploader PID', row.uploader_pid], ['First completer PID',row.first_completer_pid], ['Record holder PID',row.record_holder_pid], ['Game version',row.game_version], ['Upload time (raw)',row.upload_time], ['Upload attempts',row.upload_attempts], ['Clear condition (raw)',row.clear_condition], ['Clear condition magnitude',row.clear_condition_magnitude], ['Unique players and versus',row.unique_players_and_versus]
+    ['Uploader PID', row.uploader_pid], ['First completer PID',row.first_completer_pid], ['Record holder PID',row.record_holder_pid], ['Game version',row.game_version], ['Upload time (raw)',row.upload_time], ['Upload attempts',row.upload_attempts], ['Clear condition (raw)',row.clear_condition], ['Clear condition magnitude',row.clear_condition_magnitude], ['Unique players and versus',row.unique_players_and_versus], ...['unk2','unk9','unk10','unk11','unk12'].map(k=>[k+' (raw)',row[k]])
   ];
   for(const [k,v] of items){ const d=document.createElement('div'); d.textContent=`${k}: ${v}`; m.append(d);} 
   return m;
@@ -223,6 +231,7 @@ function makeMeta(row){
 function createMetadataObject(row){
   return {
     data_id: row.data_id,
+    created:row.created, unk2:row.unk2,unk9:row.unk9,unk10:row.unk10,unk11:row.unk11,unk12:row.unk12, recommended_score:recommendation(row),
     name: row.name,
     description: row.description,
     uploaded: row.uploaded,
@@ -287,10 +296,10 @@ function renderRows(rows,startIndex){
     const a=document.createElement('article');
     const pick=document.createElement('label');pick.className='pick';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.key=rowKey(row);cb.disabled=busy;const pickText=document.createElement('span');pick.append(cb,pickText);cb.onchange=()=>{if(cb.checked)selected.set(rowKey(row),row);else selected.delete(rowKey(row));invalidateBatch();refreshBatch();};a.append(pick);const mark=document.createElement('button');mark.className='bookmark';function updateMark(){const yes=library.bookmarks.some(x=>rowKey(x)===rowKey(row));mark.textContent=yes?'★ Bookmarked':'☆ Bookmark';mark.setAttribute('aria-pressed',String(yes));}updateMark();mark.disabled=busy;mark.onclick=()=>{const key=rowKey(row);const exists=library.bookmarks.some(x=>rowKey(x)===key);if(exists)library.bookmarks=library.bookmarks.filter(x=>rowKey(x)!==key);else library.bookmarks.unshift(compactRow(row));bookmarkChange(row,!exists);persistLibrary();updateMark();if(currentMode==='bookmarks')showLibrary('bookmarks');};a.append(mark);
     const title=document.createElement('div'); title.className='course-title'; title.textContent=row.name || '(Untitled)';
-    const desc=document.createElement('div'); desc.className='desc'; desc.textContent=row.description || '—';
+    const desc=document.createElement('div'); desc.className='desc'; desc.textContent=row.description || 'Loading on expansion…';
     
     const brief=document.createElement('div');brief.className='brief';brief.textContent=`${styleNames[row.gamestyle]??row.gamestyle} · ${difficultyNames[row.difficulty]??row.difficulty} · ${fmtNum(row.likes)} likes · ${Number(row.clear_rate).toFixed(1)}% clear`;
-    const details=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Show all metadata';details.append(summary,desc);
+    const details=document.createElement('details'), summary=document.createElement('summary');summary.textContent='Show all metadata';details.append(summary);
     const actions=document.createElement('div'); actions.className='actions';
     const exportBtn=document.createElement('button'); exportBtn.textContent='Prepare .bcd'; exportBtn.className='export';
     const metaBtn=document.createElement('button'); metaBtn.textContent='Prepare metadata.json';
@@ -336,33 +345,33 @@ function renderRows(rows,startIndex){
     actions.append(exportBtn);details.append(metaBtn);
     let expanded=false, loading=false;
     details.addEventListener('toggle',async()=>{if(!details.open||expanded||loading)return;loading=true;details.querySelectorAll('.detail-note').forEach(x=>x.remove());const note=document.createElement('small');note.className='detail-note';note.textContent='Loading details…';details.insertBefore(note,metaBtn);const detailMeter=document.createElement('progress');detailMeter.className='task-progress';detailMeter.setAttribute('aria-label','Loading metadata');details.insertBefore(detailMeter,metaBtn);showProgress(detailMeter,null);try{const full=await fullRow(row);desc.textContent=full.description||'—';details.insertBefore(makeMeta(full),metaBtn);expanded=true;}catch(e){note.textContent=String(e)+' — close and reopen to retry.';return;}finally{loading=false;detailMeter.remove();if(expanded)note.remove();}});
-    const rec=document.createElement('span');rec.className='rec-score';rec.textContent='★ Recommended score '+recommendation(row).toFixed(1)+'/100';rec.title='Metadata-based estimate, not a gameplay rating';a.append(title, brief, rec, details, actions, status, meter);
+    const rec=document.createElement('div');rec.className='rec-score';const rh=document.createElement('div');rh.className='rec-head';const rl=document.createElement('span'),rv=document.createElement('strong');rl.textContent='★ Recommended';rv.textContent=recommendation(row).toFixed(1)+' / 100';rh.append(rl,rv);const rt=document.createElement('div');rt.className='rec-track';const rf=document.createElement('span');rf.style.width=recommendation(row)+'%';rt.append(rf);rec.append(rh,rt);rec.title='Metadata-based estimate, not a gameplay rating';const top=document.createElement('div');top.className='card-top';top.append(pick,mark);a.append(top,title);if(row.description)a.append(desc);a.append(brief,rec,details,actions,status,meter);
     results.append(a);
   });
   refreshBatch();
 }
 async function browse(){
-  try{
-    if(busy)return;lock(true);showProgress($('appProgress'),null);
-    ranked=[];$('more').disabled=true;
-    await init();
-    const n=Number($('offset').value);
-    if(!Number.isInteger(n)||n<0||n>100000) throw Error('Invalid offset');
-    setAppStatus('Loading course metadata…');
-    const rows=await read(n,n+10,['data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid']);
-    currentRows=rows.map((r,i)=>({...r,_index:n+i,_url:url}));currentMode='browse';$('resultbar').hidden=false;$('resultSort').value='archive';renderRows(currentRows,0);
-    setAppStatus(`Loaded ${rows.length} courses. Total archive transfer this session: ${(transferred/1048576).toFixed(2)} MB.`);
-  }catch(e){
-    setAppStatus(String(e));
-  }finally{
-    hideProgress($('appProgress'));lock(false);
-  }
+ if(busy)return;lock(true);showProgress($('appProgress'),null);
+ try{
+  const n=Number($('offset').value),count=Number($('browseSize').value);
+  if($('offset').value.trim()===''||!Number.isSafeInteger(n)||n<0)throw Error('Offset must be a non-negative integer.');
+  if(!Number.isInteger(count)||count<1||count>1000)throw Error('Block size must be between 1 and 1,000.');
+  const {metadata}=await archive(url),total=Number(metadata.num_rows);
+  if(!Number.isSafeInteger(total)||total<1)throw Error('Invalid shard row count');
+  $('offset').max=total-1;
+  if(n>=total)throw Error(`Offset must be between 0 and ${total-1} for the first shard.`);
+  setAppStatus('Loading course metadata…');
+  const rows=await read(n,Math.min(n+count,total),briefColumns,url);
+  currentRows=rows.map((r,i)=>({...r,_index:n+i,_url:url}));
+  currentMode='browseSequential';ranked=currentRows.slice();shown=0;sampleNote=`First shard · offset ${n.toLocaleString()} · ${rows.length} consecutive courses.${n+count>total?' End of shard reached.':''}`;
+  $('resultbar').hidden=false;$('resultSort').value='archive';displayRanked();
+ }catch(e){setAppStatus(String(e));}finally{hideProgress($('appProgress'));lock(false);}
 }
 
-const metadataColumns=['data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid'];
+const metadataColumns=['unk2','unk9','unk10','unk11','unk12','created','data_id','name','description','uploaded','gamestyle','theme','difficulty','tag1','tag2','game_version','world_record','upload_time','upload_attempts','num_comments','clear_condition','clear_condition_magnitude','timer','autoscroll_speed','clears','attempts','clear_rate','plays','versus_matches','coop_matches','likes','boos','unique_players_and_versus','weekly_likes','weekly_plays','uploader_pid','first_completer_pid','record_holder_pid'];
 const briefColumns=['data_id','name','uploaded','gamestyle','difficulty','likes','plays','clear_rate','boos'];
 const detailCache=new Map();
-async function fullRow(row){if(Object.hasOwn(row,'theme'))return row;const key=row._url+'|'+row._index;let promise=cached(detailCache,key);if(!promise){promise=read(row._index,row._index+1,metadataColumns.filter(c=>!briefColumns.includes(c)),row._url).then(([r])=>({...row,...r})).catch(e=>{detailCache.delete(key);throw e});remember(detailCache,key,promise,80);}return promise;}
+async function fullRow(row){if(metadataColumns.every(c=>Object.hasOwn(row,c)))return row;const key=row._url+'|'+row._index;let promise=cached(detailCache,key);if(!promise){promise=read(row._index,row._index+1,metadataColumns.filter(c=>!Object.hasOwn(row,c)),row._url).then(([r])=>({...row,...r})).catch(e=>{detailCache.delete(key);throw e});remember(detailCache,key,promise,80);}return promise;}
 let ranked=[], shown=0, shardList, currentRows=[], currentMode='browse', sampleNote='';
 // Heuristic: Bayesian smoothing reduces inflated ratios on tiny samples.
 // Popularity is logarithmic and capped; difficulty is intentionally neutral.
@@ -395,21 +404,21 @@ async function getShards(){
 function displayRanked(){
  renderRows(ranked.slice(shown,shown+20),0);
  $('more').disabled=shown+20>=ranked.length;
- setAppStatus(` ${currentMode==='bookmarks'?'Bookmarks':currentMode==='history'?'Recent downloads':'Ranked sample'}: ${ranked.length} matches. Showing ${ranked.length?shown+1:0}–${Math.min(shown+20,ranked.length)}. ${(transferred/1048576).toFixed(2)} MB transferred this session. ${sampleNote}`);
+ setAppStatus(` ${currentMode==='bookmarks'?'Bookmarks':currentMode==='history'?'Recent downloads':currentMode==='randomDirect'?'Random courses':currentMode==='browseSequential'?'Browse courses':'Ranked sample'}: ${ranked.length} matches. Showing ${ranked.length?shown+1:0}–${Math.min(shown+20,ranked.length)}. ${(transferred/1048576).toFixed(2)} MB transferred this session. ${sampleNote}`);
 }
 async function discover(){
  if(busy)return; lock(true); $('more').disabled=true;showProgress($('appProgress'),null);setAppStatus('Finding archive shards…');
  try{
- const count=Number($('sample').value), sort=$('sort').value, diff=$('difficulty').value, style=$('style').value, minplays=Number($('minplays').value), minclear=Number($('minclear').value);
- let shards; try{shards=await getShards()}catch(e){shards=[url];setAppStatus('Shard listing unavailable; sampling first shard only.');}
- const tokens=normalizeText($('query').value).split(' ').filter(Boolean).slice(0,12), absolute=$('absolute').checked, targetCount=Number($('targetCount').value);
+ const count=$('searchMode').value==='standard'?STANDARD_BATCH_SIZE:Number($('sample').value), sort='recommended', diff=$('difficulty').value, style=$('style').value, minplays=Number($('minplays').value), minclear=Number($('clearMin').value), maxclear=Number($('clearMax').value), recMin=Number($('recMin').value),recMax=Number($('recMax').value), minlikes=Number($('minlikes').value),theme=$('theme').value,tag=$('tag').value, timerMin=Number($('timerMin').value),timerMax=Number($('timerMax').value),scroll=$('scrollFilter').value,condition=$('conditionFilter').value;
+ const tokens=normalizeText($('query').value).split(' ').filter(Boolean).slice(0,12), absolute=$('searchMode').value==='standard', targetCount=Number($('targetCount').value);
  if(absolute&&(!Number.isInteger(targetCount)||targetCount<1||targetCount>1000))throw Error('Target must be 1–1000.');
- const columns=tokens.length?[...briefColumns,'description']:briefColumns;
+ let shards; try{shards=await getShards()}catch(e){shards=[url];setAppStatus('Shard listing unavailable; sampling first shard only.');}
+ const columns=[...briefColumns];if(tokens.length)columns.push('description');if(theme!=='')columns.push('theme');if(tag!=='')columns.push('tag1','tag2');if(timerMin!==10||timerMax!==500)columns.push('timer');if(scroll!=='')columns.push('autoscroll_speed');if(condition!=='')columns.push('clear_condition');
  const rows=[], matches=[], seen=new Set(), used=new Set();let failed=0, rounds=0, completed=0;
  const blocks=Math.min(5,Math.max(1,Math.ceil(count/200))), maxRounds=absolute?Math.min(50,Math.max(1,Math.floor(100000/count))):1, startBytes=transferred;
  stopRequested=false;$('stopSearch').hidden=!absolute;$('stopSearch').disabled=false;
  function updateSearch(){showProgress($('appProgress'),absolute?Math.min(matches.length,targetCount):completed,absolute?targetCount:blocks);discoveryLabel=absolute?`Found ${matches.length}/${targetCount} matches • ${rows.length} sampled • batch ${rounds}/${maxRounds}`:`Sampling archive: ${completed}/${blocks} blocks completed`;setAppStatus(discoveryLabel);}
- const qualifies=r=>(diff===''||Number(r.difficulty)===Number(diff))&&(style===''||Number(r.gamestyle)===Number(style))&&Number(r.plays)>=minplays&&Number(r.clear_rate)>=minclear&&matchesText(r,tokens);
+ const qualifies=r=>(diff===''||Number(r.difficulty)===Number(diff))&&(style===''||Number(r.gamestyle)===Number(style))&&Number(r.plays)>=minplays&&Number(r.clear_rate)>=minclear&&Number(r.clear_rate)<=maxclear&&Number(r.likes)>=minlikes&&Number(recommendation(r).toFixed(1))>=recMin&&Number(recommendation(r).toFixed(1))<=recMax&&(theme===''||Number(r.theme)===Number(theme))&&(tag===''||[r.tag1,r.tag2].some(x=>Number(x)===Number(tag)))&&((timerMin===10&&timerMax===500)||(Number(r.timer)>=timerMin&&Number(r.timer)<=timerMax))&&(scroll===''||(scroll==='yes'?Number(r.autoscroll_speed)>0:Number(r.autoscroll_speed)===0))&&(condition===''||(condition==='yes'?Number(r.clear_condition)!==0:Number(r.clear_condition)===0))&&matchesText(r,tokens);
  while(rounds<maxRounds&&!stopRequested&&(!absolute||matches.length<targetCount)&&transferred-startBytes<128*1048576){
   rounds++;const jobs=Array.from({length:blocks},()=>shards[Math.floor(Math.random()*shards.length)]);updateSearch();
   for(let j=0;j<jobs.length;j+=3){if(stopRequested||(absolute&&transferred-startBytes>=128*1048576))break;
@@ -426,10 +435,27 @@ async function discover(){
  shown=0;displayRanked();
  }catch(e){setAppStatus(String(e));}finally{$('stopSearch').hidden=true;discoveryLabel='';hideProgress($('appProgress'));lock(false);}
 }
+async function randomDirect(){
+ if(busy)return;lock(true);showProgress($('appProgress'),null);setAppStatus('Choosing a random archive shard…');
+ try{
+  const count=Number($('randomCount').value);if(![1,5,10,20].includes(count))throw Error('Invalid random course count');
+  const shards=await getShards();const target=shards[Math.floor(Math.random()*shards.length)];
+  const {metadata}=await archive(target);const total=Number(metadata.num_rows);
+  if(!Number.isSafeInteger(total)||total<count)throw Error('Shard does not contain enough courses. Try again.');
+  const start=Math.floor(Math.random()*(total-count+1));
+  setAppStatus('Loading random courses…');
+  const rows=await read(start,start+count,briefColumns,target);
+  if(rows.length!==count)throw Error('Unexpected number of courses returned. Try again.');
+  currentRows=rows.map((r,i)=>({...r,_url:target,_index:start+i}));
+  currentMode='randomDirect';ranked=currentRows.slice();shown=0;sampleNote='Random block from one randomly selected shard; search filters ignored.';
+  $('resultbar').hidden=false;$('resultSort').value='archive';displayRanked();
+ }catch(e){setAppStatus(String(e));}finally{hideProgress($('appProgress'));lock(false);}
+}
+$('randomDirect').onclick=randomDirect;
 $('discover').onclick=discover;
 $('more').onclick=()=>{if(!busy&&shown+20<ranked.length){shown+=20;displayRanked();}};
 
 $('load').onclick=browse;
-$('random').onclick=()=>{$('offset').value=Math.floor(Math.random()*99990); browse();};
+
 </script>
 </html>
